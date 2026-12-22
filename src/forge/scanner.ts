@@ -19,6 +19,8 @@ export interface ScanInput {
   };
 }
 
+/** SonarQube Cloud scans this project by itself after all, so its verdict will come without ours. */
+const NOT_NEEDED_PATTERN = /Automatic Analysis is enabled/;
 const CONNECTION_PATTERN = /\b50[0-4]\b|ECONN|ETIMEDOUT|EAI_AGAIN|socket hang up|connection (reset|refused|timed out)/i;
 
 function sanitizeOutput(text: string, token: string): string {
@@ -57,6 +59,7 @@ export function createScanner(options: ScannerOptions) {
     }
 
     if (result.exitCode !== 0) {
+      if (NOT_NEEDED_PATTERN.test(sanitized)) return;
       if (CONNECTION_PATTERN.test(sanitized)) {
         throw new RetryableError(`Scanner connection error: ${sanitized.slice(-500)}`);
       }

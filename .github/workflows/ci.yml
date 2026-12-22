@@ -34,7 +34,8 @@ jobs:
       - name: Test with coverage
         run: npm run test:coverage
 
-      # SonarQube Cloud refuses a second scan when it already scans the project by itself.
+      # SonarQube Cloud refuses a second scan when it already scans the project by itself. It leaves the
+      # field out now and then, so only a clear no starts a scan.
       - name: Ask who scans
         id: scans
         if: ${{ env.SONAR_TOKEN != '' }}
@@ -43,7 +44,7 @@ jobs:
           echo "automatic=$answer" >> "$GITHUB_OUTPUT"
 
       - name: SonarQube Scan
-        if: ${{ env.SONAR_TOKEN != '' && steps.scans.outputs.automatic != 'true' }}
+        if: ${{ env.SONAR_TOKEN != '' && steps.scans.outputs.automatic == 'false' }}
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

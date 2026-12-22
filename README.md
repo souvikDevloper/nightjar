@@ -104,9 +104,9 @@ It is used in two places:
   the test files. [Tirion fixed the issues](https://github.com/souvikDevloper/nightjar/commit/e291649), and
   `.sonarcloud.properties` now tells SonarQube which folder holds the tests.
 
-Automatic analysis sometimes judged the commit before the latest one. The crew never accepts a verdict
-for another commit: after 90 seconds it closes and reopens the pull request, which makes SonarQube look
-again. Projects that run their own scans work too.
+While we built this, SonarQube Cloud had [an incident](https://status.sonarqube.com): it judged older commits,
+or none. The crew never accepts a verdict for another commit. After 90 seconds of silence it closes and
+reopens the pull request, which makes SonarQube look again. Projects that run their own scans work too.
 
 ## Running a night
 
