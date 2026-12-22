@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert';
-import { mkdir, rmdir } from 'node:fs/promises';
+import { mkdir, rmdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { RunResult } from '../src/proof/run-command.ts';
@@ -184,4 +184,22 @@ describe('test-runners', () => {
     const result = await runJest(tempDir, 'test/example.test.ts', {}, mockRunner);
     assert.strictEqual(result.timedOut, true);
   });
+
+  for (const [name, run, expected] of [
+    ['runVitest', runVitest, "all tests passed, but the run failed: TypeError: Cannot read properties of undefined (reading 'add')"],
+    ['runJest', runJest, undefined],
+  ] as const) {
+    it(`${name} handles a bad exit code although every test passed`, async () => {
+      const mockRunner = async (_: string, args: string[]): Promise<RunResult> => {
+        const outputFile = args.find((arg) => arg.startsWith('--outputFile='))?.slice('--outputFile='.length) ?? '';
+        const assertionResults = [{ fullName: 'a b', ancestorTitles: ['a'], title: 'b', status: 'passed', failureMessages: [] }];
+        await writeFile(outputFile, JSON.stringify({ testResults: [{ name: 'a.test.ts', status: 'passed', message: '', assertionResults }] }));
+        const stderr = "Unhandled Errors\n\u001b[31mTypeError: Cannot read properties of undefined (reading 'add')\u001b[39m\n    at x";
+        return { exitCode: 1, stdout: '', stderr, timedOut: false, durationMs: 100 };
+      };
+      const result = await run(tempDir, 'a.test.ts', {}, mockRunner);
+      assert.strictEqual(result.run.tests.length, 1);
+      assert.strictEqual(result.run.loadError, expected);
+    });
+  }
 });

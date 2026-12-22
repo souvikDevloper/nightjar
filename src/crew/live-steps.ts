@@ -37,9 +37,14 @@ export interface LiveStepsParts {
 }
 
 const MIGRATED_PATH = 'scripts/vitest/migrated.json';
-/** Many lines of a large library do not matter to one test, so plant until Jest notices enough bugs. */
-const MAX_PLANTED_BUGS = 16;
-const ENOUGH_CAUGHT = 4;
+/**
+ * Many lines of a large library do not matter to one test, so plant until Jest notices enough bugs.
+ * This costs machine time but no model calls, and the night has plenty of the first.
+ */
+const MAX_PLANTED_BUGS = 40;
+const ENOUGH_CAUGHT = 12;
+/** A planted bug can make a loop endless. A healthy file needs a few seconds. */
+const PLANTED_BUG_TIMEOUT_MS = 60_000;
 
 /** Any step can be the first after a crash, so each begins from a clean tree at the commit it needs. */
 async function checkout(parts: LiveStepsParts, file: string, commit: string): Promise<void> {
@@ -112,7 +117,7 @@ async function baselineStep(parts: LiveStepsParts, input: { file: string; baseCo
       journalPath,
       enoughCaught: ENOUGH_CAUGHT,
       runTest: async () => {
-        const r = await runJest(targetDir, file);
+        const r = await runJest(targetDir, file, { timeoutMs: PLANTED_BUG_TIMEOUT_MS });
         return { run: r.run, timedOut: r.timedOut };
       }
     });
@@ -231,7 +236,7 @@ async function proveStep(parts: LiveStepsParts, input: { file: string; baseCommi
         mutants: caughtByJest.map((result) => result.mutant),
         journalPath,
         runTest: async () => {
-          const r = await runVitest(targetDir, file);
+          const r = await runVitest(targetDir, file, { timeoutMs: PLANTED_BUG_TIMEOUT_MS });
           return { run: r.run, timedOut: r.timedOut };
         }
       });

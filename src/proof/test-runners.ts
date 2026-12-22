@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 import type { TestRun } from './types.ts';
 import { parseReport } from './test-results.ts';
 import type { runCommand } from './run-command.ts';
@@ -37,12 +38,24 @@ interface SharedRunOptions {
   coverage?: boolean;
   coverageFile?: string;
   timeoutMs: number;
+  /** Whether a bad exit code counts when every test passed. For Jest it can also mean low coverage. */
+  trustExitCode?: boolean;
 }
 
 /** With CI set, neither runner writes snapshots or accepts test.only. The token is not for them. */
 function testEnvironment(): NodeJS.ProcessEnv {
   const { SONAR_TOKEN: _, ...env } = process.env;
   return { ...env, CI: '1' };
+}
+
+/**
+ * An error outside a test, for example in a React event handler, fails a Jest test. Vitest reports the
+ * tests as passed, and only its exit code and the text output tell.
+ */
+function describeUncaught(output: string): string {
+  const lines = stripVTControlCharacters(output).split('\n').map((line) => line.trim());
+  const message = lines.find((line) => /^(Uncaught )?\w*Error: /.test(line));
+  return `all tests passed, but the run failed: ${message ?? getLastLines(output.trim(), 5)}`;
 }
 
 async function runTestRunner(
@@ -77,6 +90,10 @@ async function runTestRunner(
 
     const report = JSON.parse(jsonContent) as unknown;
     const run = parseReport(report);
+    const looksFine = run.loadError === undefined && !run.tests.some((test) => test.status === 'failed');
+    if (options.trustExitCode && result.exitCode !== 0 && looksFine) {
+      run.loadError = describeUncaught(`${result.stderr}\n${result.stdout}`);
+    }
 
     let coverage: CoverageResult[] | undefined;
     if (options.coverage && options.coverageFile) {
@@ -136,8 +153,9 @@ export async function runVitest(
     binName: 'vitest',
     file,
     jsonOutputFile: 'report.json',
-    args: () => ['run', file, '--reporter=json'],
-    timeoutMs
+    args: () => ['run', file, '--reporter=json', '--reporter=dot'],
+    timeoutMs,
+    trustExitCode: true
   }, commandRunner);
 
   return { run: result.run, timedOut: result.timedOut };

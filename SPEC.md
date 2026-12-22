@@ -51,7 +51,7 @@ All of these must hold:
 1. Same test names as the Jest baseline, with the same results. Nothing skipped, removed or renamed.
 2. At least as many `expect` calls as before.
 3. The change touches only that test file, its snapshot, and the migrated-files list.
-4. **Same bugs caught.** Put small bugs into the source the file covers (up to 5: flipped comparison,
+4. **Same bugs caught.** Put small bugs into the source the file covers (up to 40, until Jest notices 12: flipped comparison,
    negated condition, changed boolean, removed call). Every bug the Jest version catches, the Vitest
    version must catch too. This finds tests that pass but no longer check anything.
 
