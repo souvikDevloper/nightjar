@@ -52,7 +52,7 @@ export function branchFor(file: string): string {
   const withoutPrefix = file.startsWith('src/__tests__/') ? file.slice('src/__tests__/'.length) : file;
   const withoutSuffix = withoutPrefix.replace(/\.test\.(ts|tsx)$/, '');
   const normalized = withoutSuffix.toLowerCase();
-  const dashed = normalized.replace(/[^a-z0-9]+/g, '-').replace(/(^-+|-+$)/g, '');
+  const dashed = normalized.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const sha256 = createHash('sha256').update(file).digest('hex').slice(0, 6);
   return `nightjar/${dashed}-${sha256}`;
 }

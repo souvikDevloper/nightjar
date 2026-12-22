@@ -46,8 +46,8 @@ export function compareRuns(before: TestRun, after: TestRun): ProofCheck {
   ]);
 
   for (const testName of allNames) {
-    const beforeStatuses = (beforeByName.get(testName) ?? []).sort();
-    const afterStatuses = (afterByName.get(testName) ?? []).sort();
+    const beforeStatuses = (beforeByName.get(testName) ?? []).sort((a, b) => a.localeCompare(b));
+    const afterStatuses = (afterByName.get(testName) ?? []).sort((a, b) => a.localeCompare(b));
 
     const beforeCount = beforeStatuses.length;
     const afterCount = afterStatuses.length;
@@ -68,9 +68,9 @@ export function compareRuns(before: TestRun, after: TestRun): ProofCheck {
     }
   }
 
-  missing.sort();
-  added.sort();
-  changed.sort();
+  missing.sort((a, b) => a.localeCompare(b));
+  added.sort((a, b) => a.localeCompare(b));
+  changed.sort((a, b) => a.localeCompare(b));
 
   if (missing.length === 0 && added.length === 0 && changed.length === 0) {
     return { name, ok: true, detail: 'All tests match' };

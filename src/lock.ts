@@ -10,7 +10,7 @@ interface Holder {
 /** The command line of a running process, or null when there is no such process. */
 function commandOf(pid: number): string | null {
   try {
-    return execFileSync('ps', ['-p', String(pid), '-o', 'args='], { encoding: 'utf8' }).trim();
+    return execFileSync('/bin/ps', ['-p', String(pid), '-o', 'args='], { encoding: 'utf8' }).trim();
   } catch {
     return null;
   }
