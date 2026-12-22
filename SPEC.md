@@ -70,6 +70,7 @@ All of these must hold:
 
 - `npm run night` reads nothing from stdin. It logs JSON lines with UTC timestamps to `runs/<id>/`.
 - A heartbeat every 5 minutes. Gaps are reported, not hidden.
+- SonarQube silent about the exact commit for 90 seconds: close and reopen the PR, at most three times.
 - Provider busy or rate limited (Tirion exit code 75): wait with backoff, then retry.
 - A spending cap covers Omega's agents and Tirion together. At the cap, finish cleanly and report it.
 - Outside evidence: the report links each PR, where GitHub and SonarQube keep their own times.
