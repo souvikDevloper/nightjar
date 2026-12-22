@@ -19,6 +19,7 @@ import { runCommand } from '../proof/run-command.ts';
 import { runJest, runVitest } from '../proof/test-runners.ts';
 import { createCrewModel, scepticSpec, scoutSpec } from './agents.ts';
 import { NightBudget } from './budget.ts';
+import { stopLeftovers } from './leftovers.ts';
 import { createLiveSteps } from './live-steps.ts';
 import { clearCheckpoint, runFile } from './run-file.ts';
 import { TirionWorker } from './tirion.ts';
@@ -97,6 +98,10 @@ export function requireSettings(config: Config): Secrets {
   return { tirionModel, agentModel, sonarToken, sonarOrg, sonarProjectKey };
 }
 
+function promptsDirOf(runsDir: string): string {
+  return resolve(runsDir, 'prompts');
+}
+
 function createSonarClient({ sonarToken: token, sonarProjectKey: projectKey }: Secrets) {
   return createSonar({ projectKey, token, fetch, sleep: (ms) => delay(ms), now: Date.now });
 }
@@ -115,7 +120,7 @@ function createGate(secrets: Secrets, pulls: PullRequests, automatic: boolean) {
 export function createSteps(config: Config, secrets: Secrets, repo: TargetRepo, budget: NightBudget, automatic: boolean): CrewSteps {
   const { targetDir, baseBranch, runsDir } = config;
   const { tirionModel } = secrets;
-  const promptsDir = resolve(runsDir, 'prompts');
+  const promptsDir = promptsDirOf(runsDir);
   mkdirSync(promptsDir, { recursive: true });
   const pulls = new PullRequests(config.targetRepo);
   return createLiveSteps({
@@ -175,6 +180,7 @@ export async function startShift(config: Config, options: { files?: string[]; si
     const record = (entry: BaseEntry): void => appendEntry(ledgerPath, entry);
     const budget = new NightBudget(join(runsDir, 'budget.json'), maxUsd, record);
     const repo = new TargetRepo(targetDir, config.baseBranch);
+    stopLeftovers(promptsDirOf(runsDir));
     await refuseUnsavedWork(repo, runsDir);
     const { agentModel } = secrets;
     const model = createCrewModel({
