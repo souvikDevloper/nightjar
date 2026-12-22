@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { appendFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { FileOmegaDurableTaskJournalStore } from '@future-agi/omega-core';
 import { liveOrScripted } from '@future-agi/omega-core/testing';
 import { CheckpointStore } from '../src/checkpoint.ts';
 import { clearCheckpoint, runFile } from '../src/crew/run-file.ts';
@@ -61,6 +62,7 @@ function crew(overrides: Partial<CrewSteps> = {}, options: CrewOptions = {}) {
   const finished: string[] = [];
   const entries: BaseEntry[] = [];
   const checkpoints = new CheckpointStore(dir);
+  const journal = new FileOmegaDurableTaskJournalStore(join(dir, 'tool-journal.jsonl'));
   const turns = Array(8).fill(() => ({ content: 'a note' }));
   const model = liveOrScripted({ scripted: { id: 'test', turns }, maxCalls: 8 });
   const steps = fakeSteps(options.log ?? ((step) => finished.push(step)), overrides);
@@ -70,6 +72,7 @@ function crew(overrides: Partial<CrewSteps> = {}, options: CrewOptions = {}) {
     model,
     agents: { scout: agent('scout'), sceptic: agent('sceptic') },
     checkpoints,
+    journal,
     maxRepairs: 2,
     record: (entry) => entries.push(entry),
   });
@@ -194,4 +197,24 @@ test('after SIGKILL in the middle of migrate, finished steps do not run again', 
   assert.equal((await run()).status, 'merged');
   assert.deepEqual(finished, ['migrate', 'prove', 'publish', 'gate', 'merge']);
   assert.ok(!entries.some((entry) => entry.type === 'step.started' && entry.step === 'brief'));
+});
+
+test('does not repeat a finished step whose checkpoint was lost', async () => {
+  let busy = true;
+  const { run, finished, checkpoints } = crew({
+    gate: async () => {
+      if (busy) throw new RetryableError('SonarQube is busy');
+      return { ok: true, source: 'sonarqube', why: '' };
+    },
+  });
+  const save = checkpoints.save.bind(checkpoints);
+  checkpoints.save = (key, value) => {
+    if (!finished.includes('publish')) save(key, value);
+  };
+  await assert.rejects(run(), RetryableError);
+  assert.equal(finished.at(-1), 'publish');
+  checkpoints.save = save;
+  busy = false;
+  assert.equal((await run()).status, 'merged');
+  assert.deepEqual(finished, ['claim', 'baseline', 'migrate', 'prove', 'publish', 'gate', 'merge']);
 });

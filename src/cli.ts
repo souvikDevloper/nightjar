@@ -35,6 +35,12 @@ async function night(config: Config, args: string[], print: (text: string) => vo
   const files = at === -1 ? undefined : args[at + 1]?.split(',').filter(Boolean);
   const reason = await startShift(config, { files, signal: stopOnSignal(print) });
   print(`The shift ended: ${reason}`);
+  try {
+    await report(config.runsDir, print);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    print(`The report could not be written: ${message}`);
+  }
 }
 
 async function report(runsDir: string, print: (text: string) => void): Promise<void> {

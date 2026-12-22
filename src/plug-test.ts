@@ -9,10 +9,14 @@ import type { LedgerEntry } from './ledger.ts';
 const MAX_WAIT_MS = 60_000;
 const FILES = ['alpha.test.ts', 'beta.test.ts', 'gamma.test.ts'];
 
-/** The three moments: while an agent edits, while SonarQube decides, and just after a merge was logged. */
+/**
+ * The four moments: while Tirion edits, while SonarQube decides, after a step is done but before its
+ * checkpoint is on disk (only Omega's tool journal knows about it), and just after a merge was logged.
+ */
 const MOMENTS = [
   { label: 'in migrate', line: 'start beta.test.ts migrate' },
   { label: 'in gate', line: 'start beta.test.ts gate' },
+  { label: 'through with publish, but its checkpoint was not saved yet', line: 'unsaved beta.test.ts publish' },
   { label: 'merged, with its checkpoint not cleared yet', line: 'clearing beta.test.ts' },
 ];
 

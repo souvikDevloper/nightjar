@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { FileOmegaDurableTaskJournalStore } from '@future-agi/omega-core';
 import { CheckpointStore } from '../checkpoint.ts';
 import type { Config } from '../config.ts';
 import { runOrThrow } from '../forge/command.ts';
@@ -28,7 +29,7 @@ import type { CrewSteps } from './types.ts';
 const MIGRATED_LIST = 'scripts/vitest/migrated.json';
 const TIRION_TIMEOUT_SECONDS = 900;
 /** A shift stops while there is still enough money to finish a file properly. */
-const RESERVE_USD = 0.5;
+const RESERVE_USD = 0.3;
 const DETAIL_LENGTH = 1500;
 
 const PRICES_PER_MILLION: Record<string, { input: number; output: number }> = {
@@ -175,6 +176,7 @@ export async function startShift(config: Config, options: { files?: string[]; si
   const { runsDir, targetDir, maxUsd, maxRepairs, secondsPerFile } = config;
   const ledgerPath = join(runsDir, 'ledger.jsonl');
   const checkpoints = new CheckpointStore(join(runsDir, 'checkpoints'));
+  const journal = new FileOmegaDurableTaskJournalStore(join(runsDir, 'tool-journal.jsonl'));
   const release = acquireLock(join(runsDir, 'shift.lock'));
   try {
     const record = (entry: BaseEntry): void => appendEntry(ledgerPath, entry);
@@ -195,7 +197,7 @@ export async function startShift(config: Config, options: { files?: string[]; si
     const agents = { scout: scoutSpec(agentModel), sceptic: scepticSpec(agentModel) };
     return await runShift({
       files: options.files ?? (await findFiles(targetDir, repo)),
-      runFile: (file) => runFile({ file, steps, model, agents, checkpoints, record, maxRepairs }),
+      runFile: (file) => runFile({ file, steps, model, agents, checkpoints, journal, record, maxRepairs }),
       clearCheckpoint: (file) => clearCheckpoint(checkpoints, file),
       hasCheckpoint: (file) => checkpoints.load(file) !== null,
       budget,
