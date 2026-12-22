@@ -22,13 +22,14 @@ So a blunt swap breaks 40 tests and 22 tests are not found at all.
 | Scout | Omega agent | Reads one Jest file, writes a short brief naming the risky parts, hands it over | edit code |
 | Tirion | CLI worker supervised by Omega (`CommandSubagentRunner`) | The only one that edits code | commit, push, merge |
 | Sceptic | Omega agent | Reads failed proof or SonarQube issues, writes a repair note for Tirion | edit code, overrule a proof |
-| Gatekeeper | Omega tool steps, no model | Runs the proof, opens the PR, waits for SonarQube, merges | merge on anything but green |
-| Reporter | Omega agent | Writes the morning report from the ledger | state a number not in the ledger |
+| The gate | Omega tool steps, no model | Runs the proof, opens the PR, waits for SonarQube, merges | merge on anything but green |
+| Reporter | Plain code, no model | Writes the morning report from the ledger | state a number not in the ledger |
 
 ## One file, step by step
 
 Each step is a node in an Omega workflow (`defineWorkflow`, `AgentWorkflowRunner`). A checkpoint is
-written atomically (temp file, then rename) after each step, as in Omega cookbook 39.
+written atomically (temp file, then rename) after each step, as in Omega cookbook 39. Finished steps also
+go into Omega's durable tool journal, in case the process dies before the checkpoint is written.
 
 1. `claim`: take the next file; record the base commit.
 2. `baseline`: run Jest on the original file; store every test name and result.
@@ -51,8 +52,9 @@ All of these must hold:
 1. Same test names as the Jest baseline, with the same results. Nothing skipped, removed or renamed.
 2. At least as many `expect` calls as before.
 3. The change touches only that test file, its snapshot, and the migrated-files list.
-4. **Same bugs caught.** Put small bugs into the source the file covers (up to 40, until Jest notices 12: flipped comparison,
-   negated condition, changed boolean, removed call). Every bug the Jest version catches, the Vitest
+4. Snapshots keep the values Jest recorded, and the project's own lint rules pass.
+5. **Same bugs caught.** Put small bugs into the source the file covers, up to 40 or until Jest notices 12:
+   flipped comparison, negated condition, changed boolean, removed call. Every bug the Jest version catches, the Vitest
    version must catch too. This finds tests that pass but no longer check anything.
 
 ## Restart rules
@@ -67,10 +69,10 @@ All of these must hold:
 ## Running unattended
 
 - `npm run night` reads nothing from stdin. It logs JSON lines with UTC timestamps to `runs/<id>/`.
-- A heartbeat every 60 seconds. Gaps are reported, not hidden.
+- A heartbeat every 5 minutes. Gaps are reported, not hidden.
 - Provider busy or rate limited (Tirion exit code 75): wait with backoff, then retry.
 - A spending cap covers Omega's agents and Tirion together. At the cap, finish cleanly and report it.
-- Outside evidence: the report links each PR and its SonarQube result, whose times we do not control.
+- Outside evidence: the report links each PR, where GitHub and SonarQube keep their own times.
 
 ## Morning report
 

@@ -95,6 +95,7 @@ async function pullThePlug(moment: { label: string; line: string }): Promise<boo
 }
 
 export async function runPlugTest(): Promise<boolean> {
+  console.log('A rehearsal: the workflow, the log and the checkpoints are the real ones, the steps are made up.\n');
   let passed = true;
   for (const moment of MOMENTS) passed = (await pullThePlug(moment)) && passed;
   return passed;
