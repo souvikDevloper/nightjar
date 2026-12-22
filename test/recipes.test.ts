@@ -33,12 +33,26 @@ test('the rename command does what it says', () => {
   const dir = mkdtempSync(join(tmpdir(), 'nightjar-recipes-'));
   try {
     const path = join(dir, FILE);
-    const source = 'const a = jest.fn() as jest.Mock;\nlet b: jest.SpyInstance;\nlet c: jest.MockedFunction<typeof d>;\n';
+    const source = `const a = jest.fn() as jest.Mock;
+let b: jest.SpyInstance;
+let c: jest.MockedFunction<typeof d>;
+jest.mock('../../logic/generateId', () => () => String(i++));
+jest.mock('./b', () => ({ e: () => 1 }));
+const f = jest
+  .fn();
+`;
     writeFileSync(path, source);
     const command = /step 3: (sed .*) &&/.exec(recipesFor(source, path))?.[1];
     assert.ok(command);
     execFileSync('/bin/bash', ['-c', command]);
-    assert.equal(readFileSync(path, 'utf8'), 'const a = vi.fn() as Mock;\nlet b: MockInstance;\nlet c: MockedFunction<typeof d>;\n');
+    assert.equal(readFileSync(path, 'utf8'), `const a = vi.fn() as Mock;
+let b: MockInstance;
+let c: MockedFunction<typeof d>;
+vi.mock('../../logic/generateId', () => ({ default: () => String(i++) }));
+vi.mock('./b', () => ({ e: () => 1 }));
+const f = vi
+  .fn();
+`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
