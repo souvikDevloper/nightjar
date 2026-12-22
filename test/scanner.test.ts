@@ -111,4 +111,10 @@ describe('scanner', () => {
       }
     );
   });
+
+  test('a refusal because SonarQube scans by itself is no error', async () => {
+    const stdout = 'ERROR You are running CI analysis while Automatic Analysis is enabled.';
+    runResult = { exitCode: 3, stdout, stderr: '', timedOut: false, durationMs: 1 };
+    await createScanner(makeOptions())({ targetDir: '/tmp', pull: { number: 1, branch: 'b', base: 'main' } });
+  });
 });

@@ -110,10 +110,8 @@ function createSonarClient({ sonarToken: token, sonarProjectKey: projectKey }: S
 /** Either SonarQube Cloud scans by itself, or the crew scans; the project's own setting decides. */
 function createGate(secrets: Secrets, pulls: PullRequests, automatic: boolean) {
   const { sonarToken: token, sonarOrg: organization, sonarProjectKey: projectKey } = secrets;
-  const { waitForGate } = createSonarClient(secrets);
-  if (automatic) {
-    return { scan: async () => {}, waitForGate: askAgainWhenSilent(waitForGate, (number) => pulls.reopen(number)) };
-  }
+  const waitForGate = askAgainWhenSilent(createSonarClient(secrets).waitForGate, (number) => pulls.reopen(number));
+  if (automatic) return { scan: async () => {}, waitForGate };
   const scannerPath = resolve(import.meta.dirname, '../../node_modules/.bin/sonar-scanner-npm');
   return { scan: createScanner({ organization, projectKey, token, scannerPath }), waitForGate };
 }

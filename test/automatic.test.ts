@@ -25,8 +25,14 @@ test('a quick verdict is taken as it is, also a refusal', async () => {
   assert.deepEqual(log, ['wait 90000']);
 });
 
-test('silence is answered by reopening once and waiting the full time', async () => {
+test('silence is answered by reopening and looking again', async () => {
   const { ask, log } = setUp(['timed-out', 'passed']);
   assert.equal((await ask(question)).status, 'passed');
-  assert.deepEqual(log, ['wait 90000', 'reopen 7', 'wait 600000']);
+  assert.deepEqual(log, ['wait 90000', 'reopen 7', 'wait 200000']);
+});
+
+test('gives up after three reopenings, so that the night can go on', async () => {
+  const { ask, log } = setUp([]);
+  assert.equal((await ask(question)).status, 'timed-out');
+  assert.equal(log.filter((line) => line === 'reopen 7').length, 3);
 });

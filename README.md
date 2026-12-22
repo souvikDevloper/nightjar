@@ -43,7 +43,8 @@ refused the file. The cause was in our own check, which read the report and not 
 
 ```mermaid
 flowchart TB
-  start["Run the old test in Jest, plant bugs, write a brief<br>(Scout)"] --> edit["Make the edit<br>(Tirion)"]
+  start["Run the old test in Jest<br>and plant bugs"] --> brief["Name the risks<br>(Scout)"]
+  brief --> edit["Make the edit<br>(Tirion)"]
   edit --> prove{"Does the proof hold?"}
   prove -- yes --> gate{"Pull request:<br>does SonarQube pass it?"}
   gate -- yes --> merge["Merge"]
@@ -103,9 +104,9 @@ It is used in two places:
   the test files. [Tirion fixed the issues](https://github.com/souvikDevloper/nightjar/commit/e291649), and
   `.sonarcloud.properties` now tells SonarQube which folder holds the tests.
 
-Automatic analysis sometimes judged the commit before the latest one. The crew never accepts a verdict
-for another commit: after 90 seconds it closes and reopens the pull request, which makes SonarQube look
-again. Projects that run their own scans work too.
+While we built this, SonarQube Cloud had [an incident](https://status.sonarqube.com): it judged older commits,
+or none. The crew never accepts a verdict for another commit. After 90 seconds of silence it closes and
+reopens the pull request, which makes SonarQube look again. Projects that run their own scans work too.
 
 ## Running a night
 

@@ -284,11 +284,14 @@ export function createSonar(options: SonarOptions) {
     };
   }
 
-  /** Whether SonarQube Cloud scans this project by itself; then it refuses scans from anyone else. */
+  /**
+   * Whether SonarQube Cloud scans this project by itself; then it refuses scans from anyone else. It leaves
+   * the field out now and then, so only a clear no counts as no.
+   */
   async function usesAutomaticAnalysis(): Promise<boolean> {
     const endpoint = `/api/navigation/component?component=${encodeURIComponent(projectKey)}`;
     const data = await request(endpoint, now() + 60_000);
-    return typeof data === 'object' && data !== null && 'autoscanEnabled' in data && data.autoscanEnabled === true;
+    return !(typeof data === 'object' && data !== null && 'autoscanEnabled' in data && data.autoscanEnabled === false);
   }
 
   return { waitForGate, usesAutomaticAnalysis };

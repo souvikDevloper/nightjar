@@ -180,7 +180,7 @@ describe('sonar', () => {
     assert.strictEqual(result.issues[0].rule, 'typescript:S123');
   });
 
-  for (const [body, expected] of [[{ autoscanEnabled: true }, true], [{ autoscanEnabled: false }, false], [{}, false]] as const) {
+  for (const [body, expected] of [[{ autoscanEnabled: true }, true], [{ autoscanEnabled: false }, false], [{}, true]] as const) {
     it(`reads from ${JSON.stringify(body)} who scans the project`, async () => {
       const clock = createFakeClock();
       const fetch = createMockFetch([{ path: '/api/navigation/component?component=a%3Ab', response: { status: 200, body } }]);
