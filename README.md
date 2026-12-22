@@ -29,7 +29,8 @@ The failures you can see are the easy part. The worse ones pass. While moving `r
 crew put a small bug into the library to see whether the moved test would notice:
 
 ```
-Jest caught 4 of 8, Vitest missed: src/utils/deepEqual.ts:62 'visitedPairs' -> '!(visitedPairs)'
+Jest caught 4 of 8, Vitest missed:
+src/utils/deepEqual.ts:62 'visitedPairs' -> '!(visitedPairs)'
 ```
 
 All 8 tests were green in Vitest with that bug in place. An error thrown inside a React event handler
@@ -41,13 +42,14 @@ refused the file. The cause was in our own check, which read the report and not 
 ## How one file moves
 
 ```mermaid
-flowchart LR
-  claim --> baseline[baseline: Jest] --> brief[Scout: brief] --> migrate[Tirion: edit]
-  migrate --> prove -- holds --> publish[publish: pull request] --> gate[gate: SonarQube]
-  gate -- passed --> merge
-  prove -- refused --> sceptic[Sceptic: repair note]
-  gate -- refused --> sceptic
-  sceptic -- at most twice --> migrate
+flowchart TB
+  start["Run the old test in Jest, plant bugs, write a brief<br>(Scout)"] --> edit["Make the edit<br>(Tirion)"]
+  edit --> prove{"Does the proof hold?"}
+  prove -- yes --> gate{"Pull request:<br>does SonarQube pass it?"}
+  gate -- yes --> merge["Merge"]
+  prove -- no --> note["Write a repair note<br>(Sceptic)"]
+  gate -- no --> note
+  note -- at most twice --> edit
 ```
 
 | Who | What it is | Job | May not |
