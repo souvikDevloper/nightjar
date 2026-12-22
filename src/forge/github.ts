@@ -99,10 +99,19 @@ export class PullRequests {
     });
   }
 
+  /** Closes and opens it again. A crash in between leaves it closed; the next call only opens it. */
+  async reopen(number: number): Promise<void> {
+    const { state } = await this.view(number);
+    if (state === 'MERGED') return;
+    if (state === 'OPEN') await this.gh(`close pull request ${number}`, ['close', String(number)]);
+    await this.gh(`reopen pull request ${number}`, ['reopen', String(number)]);
+  }
+
   /** Merges exactly this commit and returns the merge commit. Already merged counts as done. */
   async merge(number: number, headCommit: string): Promise<string> {
     const before = await this.view(number);
     if (before.state !== 'MERGED') {
+      if (before.state === 'CLOSED') await this.reopen(number);
       await this.gh(`merge pull request ${number}`, ['merge', String(number), '--squash', '--match-head-commit', headCommit]);
     }
     const { mergeCommit } = before.state === 'MERGED' ? before : await this.view(number);

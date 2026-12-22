@@ -34,8 +34,16 @@ jobs:
       - name: Test with coverage
         run: npm run test:coverage
 
-      - name: SonarQube Scan
+      # SonarQube Cloud refuses a second scan when it already scans the project by itself.
+      - name: Ask who scans
+        id: scans
         if: ${{ env.SONAR_TOKEN != '' }}
+        run: |
+          answer=$(curl -sSf --oauth2-bearer "$SONAR_TOKEN" "https://sonarcloud.io/api/navigation/component?component=souvikDevloper_nightjar" | jq .autoscanEnabled)
+          echo "automatic=$answer" >> "$GITHUB_OUTPUT"
+
+      - name: SonarQube Scan
+        if: ${{ env.SONAR_TOKEN != '' && steps.scans.outputs.automatic != 'true' }}
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

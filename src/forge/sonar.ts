@@ -19,7 +19,7 @@ export interface GateResult {
 function isPullRequestsResponse(value: unknown): value is {
   pullRequests: Array<{
     key: string;
-    commit?: { sha: string };
+    commit?: { sha: string } | null;
     status?: { value: string };
   }>;
 } {
@@ -29,8 +29,9 @@ function isPullRequestsResponse(value: unknown): value is {
   for (const pr of obj.pullRequests) {
     if (typeof pr !== 'object' || pr === null) return false;
     if (typeof pr.key !== 'string') return false;
-    if (pr.commit !== undefined) {
-      if (typeof pr.commit !== 'object' || pr.commit === null) return false;
+    // A pull request that was just opened has no analysed commit yet.
+    if (pr.commit !== undefined && pr.commit !== null) {
+      if (typeof pr.commit !== 'object') return false;
       if (typeof (pr.commit as Record<string, unknown>).sha !== 'string') return false;
     }
   }
@@ -283,5 +284,12 @@ export function createSonar(options: SonarOptions) {
     };
   }
 
-  return { waitForGate };
+  /** Whether SonarQube Cloud scans this project by itself; then it refuses scans from anyone else. */
+  async function usesAutomaticAnalysis(): Promise<boolean> {
+    const endpoint = `/api/navigation/component?component=${encodeURIComponent(projectKey)}`;
+    const data = await request(endpoint, now() + 60_000);
+    return typeof data === 'object' && data !== null && 'autoscanEnabled' in data && data.autoscanEnabled === true;
+  }
+
+  return { waitForGate, usesAutomaticAnalysis };
 }

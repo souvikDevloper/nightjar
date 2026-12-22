@@ -6,6 +6,7 @@ import type { Config } from '../config.ts';
 import { runOrThrow } from '../forge/command.ts';
 import type { RunFunction } from '../forge/command.ts';
 import { defaultRun } from '../forge/command.ts';
+import { askAgainWhenSilent } from '../forge/automatic.ts';
 import { TargetRepo } from '../forge/git.ts';
 import { PullRequests } from '../forge/github.ts';
 import { createScanner } from '../forge/scanner.ts';
@@ -96,15 +97,31 @@ export function requireSettings(config: Config): Secrets {
   return { tirionModel, agentModel, sonarToken, sonarOrg, sonarProjectKey };
 }
 
-export function createSteps(config: Config, secrets: Secrets, repo: TargetRepo, budget: NightBudget): CrewSteps {
+function createSonarClient({ sonarToken: token, sonarProjectKey: projectKey }: Secrets) {
+  return createSonar({ projectKey, token, fetch, sleep: (ms) => delay(ms), now: Date.now });
+}
+
+/** Either SonarQube Cloud scans by itself, or the crew scans; the project's own setting decides. */
+function createGate(secrets: Secrets, pulls: PullRequests, automatic: boolean) {
+  const { sonarToken: token, sonarOrg: organization, sonarProjectKey: projectKey } = secrets;
+  const { waitForGate } = createSonarClient(secrets);
+  if (automatic) {
+    return { scan: async () => {}, waitForGate: askAgainWhenSilent(waitForGate, (number) => pulls.reopen(number)) };
+  }
+  const scannerPath = resolve(import.meta.dirname, '../../node_modules/.bin/sonar-scanner-npm');
+  return { scan: createScanner({ organization, projectKey, token, scannerPath }), waitForGate };
+}
+
+export function createSteps(config: Config, secrets: Secrets, repo: TargetRepo, budget: NightBudget, automatic: boolean): CrewSteps {
   const { targetDir, baseBranch, runsDir } = config;
-  const { sonarToken: token, sonarOrg: organization, sonarProjectKey: projectKey, tirionModel } = secrets;
+  const { tirionModel } = secrets;
   const promptsDir = resolve(runsDir, 'prompts');
   mkdirSync(promptsDir, { recursive: true });
-  const sleep = (ms: number): Promise<void> => delay(ms);
+  const pulls = new PullRequests(config.targetRepo);
   return createLiveSteps({
     repo,
-    pulls: new PullRequests(config.targetRepo),
+    pulls,
+    ...createGate(secrets, pulls, automatic),
     tirion: new TirionWorker({
       command: 'tirion',
       provider: config.providerProfile,
@@ -112,13 +129,6 @@ export function createSteps(config: Config, secrets: Secrets, repo: TargetRepo, 
       price: priceOf(tirionModel),
       timeoutSeconds: TIRION_TIMEOUT_SECONDS,
       workDir: promptsDir,
-    }),
-    waitForGate: createSonar({ projectKey, token, fetch, sleep, now: Date.now }).waitForGate,
-    scan: createScanner({
-      organization,
-      projectKey,
-      token,
-      scannerPath: resolve(import.meta.dirname, '../../node_modules/.bin/sonar-scanner-npm'),
     }),
     budget,
     targetDir,
@@ -174,7 +184,8 @@ export async function startShift(config: Config, options: { files?: string[]; si
       price: priceOf(agentModel),
       onSpend: (usd) => budget.add(usd, 'omega'),
     });
-    const steps = createSteps(config, secrets, repo, budget);
+    const automatic = await createSonarClient(secrets).usesAutomaticAnalysis();
+    const steps = createSteps(config, secrets, repo, budget, automatic);
     const agents = { scout: scoutSpec(agentModel), sceptic: scepticSpec(agentModel) };
     return await runShift({
       files: options.files ?? (await findFiles(targetDir, repo)),
