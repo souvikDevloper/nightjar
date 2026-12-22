@@ -1,20 +1,19 @@
 import { closeSync, existsSync, fstatSync, fsyncSync, ftruncateSync, openSync, readFileSync, readSync, writeSync } from 'node:fs';
-import { dirname } from 'node:path';
 import { ensureDirForFile } from './atomic.ts';
 
 type BaseEntry =
-  | { type: 'shift.started' }
-  | { type: 'shift.resumed' }
-  | { type: 'shift.finished' }
+  | { type: 'shift.started'; shiftId: string; queued: number; maxUsd: number }
+  | { type: 'shift.resumed'; shiftId: string }
+  | { type: 'shift.finished'; reason: 'queue-empty' | 'budget' | 'stopped' }
   | { type: 'heartbeat' }
   | { type: 'file.started'; file: string; baseCommit: string }
   | { type: 'step.started'; file: string; step: string }
   | { type: 'step.finished'; file: string; step: string }
-  | { type: 'repair.requested'; file: string; reason: string }
+  | { type: 'repair.requested'; file: string; source: 'proof' | 'sonarqube'; reason: string }
   | { type: 'wait'; reason: string; seconds: number }
-  | { type: 'file.merged'; file: string }
-  | { type: 'file.parked'; file: string; reason: string }
-  | { type: 'spend'; usd: number };
+  | { type: 'file.merged'; file: string; prUrl: string; commit: string; tests: number; bugsCaught: number; rewrittenLines: number; repairs: number }
+  | { type: 'file.parked'; file: string; cause: 'proof' | 'sonarqube' | 'error'; reason: string }
+  | { type: 'spend'; usd: number; who: 'tirion' | 'omega'; file?: string };
 
 export type LedgerEntry = BaseEntry & { timestamp: string };
 export type { BaseEntry };

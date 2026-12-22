@@ -299,4 +299,11 @@ describe('loadConfig immutability', () => {
       config.targetDir = 'changed';
     });
   });
+
+  it('checks the pace', () => {
+    const env = { NIGHTJAR_TARGET_DIR: '/x', NIGHTJAR_TARGET_REPO: 'me/fork', NIGHTJAR_MAX_USD: '5' };
+    assert.strictEqual(loadConfig(env).secondsPerFile, 0);
+    assert.strictEqual(loadConfig({ ...env, NIGHTJAR_SECONDS_PER_FILE: '240' }).secondsPerFile, 240);
+    assert.throws(() => loadConfig({ ...env, NIGHTJAR_SECONDS_PER_FILE: 'fast' }), /NIGHTJAR_SECONDS_PER_FILE/);
+  });
 });

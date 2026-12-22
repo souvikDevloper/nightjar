@@ -20,7 +20,7 @@ describe('ledger', () => {
 
   describe('appendEntry', () => {
     it('appends an entry with timestamp', () => {
-      appendEntry(ledgerPath, { type: 'shift.started' });
+      appendEntry(ledgerPath, { type: 'shift.started', shiftId: 's1', queued: 1, maxUsd: 1 });
 
       const entries = readEntries(ledgerPath);
       assert.strictEqual(entries.length, 1);
@@ -30,9 +30,9 @@ describe('ledger', () => {
     });
 
     it('appends multiple entries', () => {
-      appendEntry(ledgerPath, { type: 'shift.started' });
+      appendEntry(ledgerPath, { type: 'shift.started', shiftId: 's1', queued: 1, maxUsd: 1 });
       appendEntry(ledgerPath, { type: 'heartbeat' });
-      appendEntry(ledgerPath, { type: 'shift.finished' });
+      appendEntry(ledgerPath, { type: 'shift.finished', reason: 'queue-empty' });
 
       const entries = readEntries(ledgerPath);
       assert.strictEqual(entries.length, 3);
@@ -43,24 +43,24 @@ describe('ledger', () => {
 
     it('creates parent directories if they do not exist', () => {
       const nestedPath = join(testDir, 'nested', 'dir', 'ledger.jsonl');
-      appendEntry(nestedPath, { type: 'shift.started' });
+      appendEntry(nestedPath, { type: 'shift.started', shiftId: 's1', queued: 1, maxUsd: 1 });
 
       assert.strictEqual(existsSync(nestedPath), true);
     });
 
     it('correctly serializes all entry types', () => {
-      appendEntry(ledgerPath, { type: 'shift.started' });
-      appendEntry(ledgerPath, { type: 'shift.resumed' });
-      appendEntry(ledgerPath, { type: 'shift.finished' });
+      appendEntry(ledgerPath, { type: 'shift.started', shiftId: 's1', queued: 1, maxUsd: 1 });
+      appendEntry(ledgerPath, { type: 'shift.resumed', shiftId: 's1' });
+      appendEntry(ledgerPath, { type: 'shift.finished', reason: 'queue-empty' });
       appendEntry(ledgerPath, { type: 'heartbeat' });
       appendEntry(ledgerPath, { type: 'file.started', file: 'test.ts', baseCommit: 'abc123' });
       appendEntry(ledgerPath, { type: 'step.started', file: 'test.ts', step: 'migrate' });
       appendEntry(ledgerPath, { type: 'step.finished', file: 'test.ts', step: 'migrate' });
-      appendEntry(ledgerPath, { type: 'repair.requested', file: 'test.ts', reason: 'failed' });
+      appendEntry(ledgerPath, { type: 'repair.requested', source: 'proof', file: 'test.ts', reason: 'failed' });
       appendEntry(ledgerPath, { type: 'wait', reason: 'rate limited', seconds: 30 });
-      appendEntry(ledgerPath, { type: 'file.merged', file: 'test.ts' });
-      appendEntry(ledgerPath, { type: 'file.parked', file: 'test.ts', reason: 'blocked' });
-      appendEntry(ledgerPath, { type: 'spend', usd: 1.25 });
+      appendEntry(ledgerPath, { type: 'file.merged', file: 'test.ts', prUrl: 'https://example.test/1', commit: 'abc', tests: 3, bugsCaught: 2, rewrittenLines: 0, repairs: 0 });
+      appendEntry(ledgerPath, { type: 'file.parked', cause: 'proof', file: 'test.ts', reason: 'blocked' });
+      appendEntry(ledgerPath, { type: 'spend', usd: 1.25, who: 'tirion' });
 
       const entries = readEntries(ledgerPath);
       assert.strictEqual(entries.length, 12);
@@ -123,7 +123,7 @@ describe('ledger', () => {
       const validLine = '{"type":"heartbeat","timestamp":"2024-01-01T00:00:00.000Z"}\n';
       writeFileSync(ledgerPath, validLine, 'utf8');
 
-      appendEntry(ledgerPath, { type: 'spend', usd: 1.25 });
+      appendEntry(ledgerPath, { type: 'spend', usd: 1.25, who: 'tirion' });
 
       const entries = readEntries(ledgerPath);
       assert.strictEqual(entries.length, 2);
@@ -137,7 +137,7 @@ describe('ledger', () => {
       writeFileSync(ledgerPath, content, 'utf8');
 
       // Append new entry - should truncate the torn line first
-      appendEntry(ledgerPath, { type: 'spend', usd: 1.25 });
+      appendEntry(ledgerPath, { type: 'spend', usd: 1.25, who: 'tirion' });
 
       // Should read back the good entry and the new one, not the torn one
       const entries = readEntries(ledgerPath);
@@ -163,7 +163,7 @@ test('appending never rewrites earlier entries and repairs only the last line', 
   const dir = mkdtempSync(join(tmpdir(), 'nightjar-ledger-'));
   const file = join(dir, 'ledger.jsonl');
   try {
-    appendEntry(file, { type: 'shift.started' });
+    appendEntry(file, { type: 'shift.started', shiftId: 's1', queued: 1, maxUsd: 1 });
     const earlier = readFileSync(file, 'utf8');
     const { ino } = statSync(file);
 
@@ -173,7 +173,7 @@ test('appending never rewrites earlier entries and repairs only the last line', 
     assert.equal(statSync(file).ino, ino);
 
     appendFileSync(file, '{"type":"shift.resumed","timestamp":"2026-12-22T00:00:00.000Z"}');
-    appendEntry(file, { type: 'shift.finished' });
+    appendEntry(file, { type: 'shift.finished', reason: 'queue-empty' });
     assert.deepEqual(readEntries(file).map((entry) => entry.type), ['shift.started', 'heartbeat', 'shift.resumed', 'shift.finished']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
