@@ -43,7 +43,8 @@ refused the file. The cause was in our own check, which read the report and not 
 
 ```mermaid
 flowchart TB
-  start["Run the old test in Jest, plant bugs, write a brief<br>(Scout)"] --> edit["Make the edit<br>(Tirion)"]
+  start["Run the old test in Jest<br>and plant bugs"] --> brief["Name the risks<br>(Scout)"]
+  brief --> edit["Make the edit<br>(Tirion)"]
   edit --> prove{"Does the proof hold?"}
   prove -- yes --> gate{"Pull request:<br>does SonarQube pass it?"}
   gate -- yes --> merge["Merge"]
