@@ -11,4 +11,5 @@ Built for the WeMakeDevs Night Shift hackathon (17 to 23 December 2026). Work in
 
 - **Tirion** (Sonar): the main tool, writes the code.
 - **Omega** (Future AGI): the framework the crew runs on.
-- **Claude Code** (Anthropic): planning, the spec, prompts for Tirion, and review.
+- **Claude Code** (Anthropic): planning, the spec, prompts for Tirion, review, and small corrections
+  found in review, such as the ledger's last-line repair.
