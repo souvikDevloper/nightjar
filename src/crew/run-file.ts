@@ -38,6 +38,12 @@ function firstLine(text: string): string {
   return text.split('\n', 1)[0];
 }
 
+/** A failed check says what is wrong only a few lines down, so the log keeps the start of all of them. */
+function gist(text: string): string {
+  const words = text.replace(/\s+/g, ' ').trim();
+  return words.length > 240 ? `${words.slice(0, 239)}…` : words;
+}
+
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -75,7 +81,7 @@ function logStep(event: AgentWorkflowStreamEvent, options: RunFileOptions, notes
   if (event.kind === 'workflow.step.started') {
     if (step === 'sceptic') {
       const source = notes.failedVerdict?.source ?? 'proof';
-      const reason = firstLine(notes.failedVerdict?.why ?? 'a check failed before the restart');
+      const reason = gist(notes.failedVerdict?.why ?? 'a check failed before the restart');
       record({ type: 'repair.requested', file, source, reason });
     }
     record({ type: 'step.started', file, step });
@@ -129,7 +135,7 @@ function outcomeOf(output: unknown, file: string): FileOutcome {
   if (!isVerdict(verdict)) {
     return { status: 'parked', file, cause: 'error', reason: 'the workflow ended without a verdict', repairs };
   }
-  return { status: 'parked', file, cause: verdict.source, reason: firstLine(verdict.why), repairs };
+  return { status: 'parked', file, cause: verdict.source, reason: gist(verdict.why), repairs };
 }
 
 /**

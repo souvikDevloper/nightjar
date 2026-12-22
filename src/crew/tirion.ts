@@ -66,13 +66,13 @@ export function buildPrompt(options: BuildPromptOptions): string {
     : `${file} was moved from Jest to Vitest, but a check refused it. Change only what this note calls for:\n${repairNote}\n`;
   return `${task}
 
-Rules: edit only this file. Import everything it uses from 'vitest' (describe, it, test, expect, vi, hooks); globals are off. Use vi instead of jest. Keep every test, title and assertion. Never skip, loosen or delete a test. No git commands.
+Rules: edit only this file. Globals are off, so the test functions are imported from 'vitest', and jest becomes vi. Keep every test, title and assertion. Never skip, loosen or delete a test. No git commands.
 
 Take these steps and no others:
 1. read_slice {"path": "${file}"}
 2. One apply_patch with all edits together: {"operations": [{"kind": "search_replace", "path": "${file}", "search": "<text that occurs once>", "replace": "<new text>"}]}
 3. shell {"command": "${command}"}
-For a change that repeats many times, put sed -i in front of the command of step 3. If step 3 fails because of the file, repeat steps 2 and 3. When it passes, stop with a one-line answer; the crew commits your work.
+If step 3 fails because of the file, repeat steps 2 and 3. When it passes, stop with a one-line answer; the crew commits your work.
 
 Notes on this file:
 ${brief}

@@ -61,7 +61,7 @@ export function createLint(targetDir: string, run: typeof runCommand = runComman
       const command = join(targetDir, 'node_modules/.bin', tool);
       const result = await run(command, args, { cwd: targetDir, timeoutMs: 120_000 });
       if (result.exitCode !== 0) {
-        const output = `${result.stdout}\n${result.stderr}`.trim();
+        const output = `${result.stdout}\n${result.stderr}`.replaceAll(`${targetDir}/`, '').trim();
         return { ok: false, detail: `${tool}: ${output.slice(-DETAIL_LENGTH)}` };
       }
     }

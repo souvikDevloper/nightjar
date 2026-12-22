@@ -150,7 +150,7 @@ async function migrateStep(parts: LiveStepsParts, input: MigrateInput): Promise<
   await checkout(parts, file, startCommit);
 
   const source = (await repo.readAt(baseCommit, file)) ?? '';
-  const advice = [brief, recipesFor(source)].filter(Boolean).join('\n');
+  const advice = [brief, recipesFor(source, file)].filter(Boolean).join('\n');
   const { usd, summary } = await askTirion(parts, { file, advice, repairNote });
   const changedFiles = await repo.uncommittedFiles();
   const baseName = basename(file);

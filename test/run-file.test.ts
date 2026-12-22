@@ -135,7 +135,7 @@ for (const source of ['proof', 'sonarqube'] as const) {
     assert.equal(seen[1].previous?.commit, 'commit-1');
     assert.equal(seen[1].repairNote, 'a note');
     assert.deepEqual(entries.filter((entry) => entry.type === 'repair.requested'), [
-      { type: 'repair.requested', file, source, reason: 'b fails' },
+      { type: 'repair.requested', file, source, reason: 'b fails more' },
     ]);
   });
 }
