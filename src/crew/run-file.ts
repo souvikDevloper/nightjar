@@ -5,6 +5,7 @@ import type {
   AgentWorkflowRunOutput,
   AgentWorkflowStreamEvent,
   ModelProvider,
+  OmegaDurableTaskJournalStore,
 } from '@future-agi/omega-core';
 import type { CheckpointStore } from '../checkpoint.ts';
 import type { BaseEntry } from '../ledger.ts';
@@ -18,6 +19,8 @@ export interface RunFileOptions {
   model: ModelProvider;
   agents: { scout: AgentSpec; sceptic: AgentSpec };
   checkpoints: CheckpointStore;
+  /** Remembers finished steps, also when the process dies before their checkpoint is saved. */
+  journal: OmegaDurableTaskJournalStore;
   record: (entry: BaseEntry) => void;
   maxRepairs: number;
 }
@@ -91,7 +94,7 @@ function logStep(event: AgentWorkflowStreamEvent, options: RunFileOptions, notes
 }
 
 function createRunner(options: RunFileOptions, notes: RunNotes): AgentWorkflowRunner {
-  const { file, steps, model, agents, checkpoints } = options;
+  const { file, steps, model, agents, checkpoints, journal } = options;
   const tools = new ToolRegistry();
   registerCrewTools(tools, steps, async (work) => {
     try {
@@ -106,6 +109,7 @@ function createRunner(options: RunFileOptions, notes: RunNotes): AgentWorkflowRu
   return new AgentWorkflowRunner({
     runtime: new OmegaRuntime({ tools, providers: new ProviderRegistry().register(model) }),
     agents: [agents.scout, agents.sceptic],
+    journal: { store: journal, runId: file },
     onEvent: (event) => {
       if (event.kind === 'workflow.checkpointed' && event.checkpoint) checkpoints.save(file, event.checkpoint);
       logStep(event, options, notes);

@@ -1,6 +1,7 @@
 /** The crew that plug-test.ts kills: real workflow, checkpoints and log, made-up steps. */
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { FileOmegaDurableTaskJournalStore } from '@future-agi/omega-core';
 import { liveOrScripted } from '@future-agi/omega-core/testing';
 import { CheckpointStore } from './checkpoint.ts';
 import { NightBudget } from './crew/budget.ts';
@@ -21,6 +22,18 @@ const checkpointDir = join(dir, 'checkpoints');
 mkdirSync(checkpointDir, { recursive: true });
 
 const logStep = (step: string): void => appendFileSync(stepsLog, step + '\n');
+
+/** Leaves time to be killed after publish is done and before Omega's checkpoint of it is on disk. */
+class SlowCheckpoints extends CheckpointStore {
+  override save<T>(key: string, value: T): void {
+    const lines = existsSync(stepsLog) ? readFileSync(stepsLog, 'utf8').trimEnd().split('\n') : [];
+    if (lines.at(-1) === 'done beta.test.ts publish') {
+      logStep('unsaved beta.test.ts publish');
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+    }
+    super.save(key, value);
+  }
+}
 
 const files = ['alpha.test.ts', 'beta.test.ts', 'gamma.test.ts'];
 
@@ -54,7 +67,8 @@ const steps: CrewSteps = {
 const scoutAgent = { id: 'scout', name: 'Scout', instructions: 'test', model: 'test', tools: [] };
 const scepticAgent = { id: 'sceptic', name: 'Sceptic', instructions: 'test', model: 'test', tools: [] };
 
-const checkpoints = new CheckpointStore(checkpointDir);
+const checkpoints = new SlowCheckpoints(checkpointDir);
+const journal = new FileOmegaDurableTaskJournalStore(join(dir, 'tool-journal.jsonl'));
 
 const record = (entry: BaseEntry): void => appendEntry(ledgerPath, entry);
 
@@ -69,6 +83,7 @@ await runShift({
       model,
       agents: { scout: scoutAgent, sceptic: scepticAgent },
       checkpoints,
+      journal,
       maxRepairs: 2,
       record,
     });
