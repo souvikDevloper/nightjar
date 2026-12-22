@@ -9,7 +9,10 @@ Built for the WeMakeDevs Night Shift hackathon (17 to 23 December 2026). Work in
 
 ## AI tools used
 
-- **Tirion** (Sonar): the main tool, writes the code.
-- **Omega** (Future AGI): the framework the crew runs on.
-- **Claude Code** (Anthropic): planning, the spec, prompts for Tirion, review, and small corrections
-  found in review, such as the ledger's last-line repair.
+- **Tirion** (Sonar) is the main coding tool. It wrote the proof engine, the SonarQube and git parts, the
+  morning report and most tests, and it writes every edit the crew makes on its shift.
+- **Omega** (Future AGI) is the framework the crew runs on: the workflow, the two agents, the checkpoints.
+- **Claude Code** (Anthropic) did the planning, the prompts for Tirion and the review. It also wrote or
+  rewrote the parts where Tirion's version did not hold up: `run-file.ts`, `connect.ts`, `recipes.ts`,
+  `night.ts`, `lock.ts`, `github.ts`, `snapshots.ts`, `rewrites.ts`, `cli.ts`, `status.ts`, the plug test,
+  the comic strip and the timeline of the report, with their tests.

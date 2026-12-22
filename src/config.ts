@@ -5,10 +5,12 @@ export interface Config {
   runsDir: string;
   maxUsd: number;
   maxRepairs: number;
+  secondsPerFile: number;
   tirionModel: string | undefined;
   agentModel: string | undefined;
   providerProfile: string;
   awsRegion: string;
+  awsProfile: string;
   sonarToken: string | undefined;
   sonarOrg: string | undefined;
   sonarProjectKey: string | undefined;
@@ -68,6 +70,11 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     maxRepairs = parsedRepairs;
   }
 
+  const secondsPerFile = Number(env.NIGHTJAR_SECONDS_PER_FILE || '0');
+  if (!Number.isInteger(secondsPerFile) || secondsPerFile < 0 || secondsPerFile > 3600) {
+    errors.push('NIGHTJAR_SECONDS_PER_FILE must be a whole number from 0 to 3600');
+  }
+
   if (errors.length > 0) {
     throw new Error(errors.join('; '));
   }
@@ -79,10 +86,12 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     runsDir: env.NIGHTJAR_RUNS_DIR || 'runs',
     maxUsd: maxUsd!,
     maxRepairs: maxRepairs!,
+    secondsPerFile,
     tirionModel: env.NIGHTJAR_TIRION_MODEL,
     agentModel: env.NIGHTJAR_AGENT_MODEL,
     providerProfile: env.NIGHTJAR_PROVIDER_PROFILE || 'bedrock',
     awsRegion: env.AWS_REGION || 'us-east-1',
+    awsProfile: env.AWS_PROFILE || 'default',
     sonarToken: env.SONAR_TOKEN,
     sonarOrg: env.SONAR_ORG,
     sonarProjectKey: env.SONAR_PROJECT_KEY,
