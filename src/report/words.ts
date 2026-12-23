@@ -21,6 +21,23 @@ export function headline(facts: Facts): string {
   return line;
 }
 
+/** Many files stopped by one check usually have one cause, and a person should look for that first. */
+export function sameCheck(facts: Facts): string | null {
+  const checks = new Set(facts.parked.map((file) => (file.cause === 'proof' ? file.reason.split(':')[0] : null)));
+  const [check] = checks;
+  if (facts.parked.length < 3 || checks.size > 1 || !check) return null;
+  return `The same check, ${check}, stopped all ${facts.parked.length}. Look for one common cause first.`;
+}
+
+/** The reasons once each; a parked file already has its reason further up in the report. */
+function describeReasons(facts: Facts, file: string, reasons: string[]): string {
+  const different = [...new Set(reasons)];
+  const again = reasons.length > 1 && different.length === 1 ? ' for the same reason' : '';
+  const parked = facts.parked.find((entry) => entry.file === file);
+  if (different.length === 1 && parked?.reason === different[0]) return `${again}, then left for you.`;
+  return `${again}: ${different.join('; ')}`;
+}
+
 export function trouble(facts: Facts): string[] {
   const lines: string[] = [];
 
@@ -33,8 +50,7 @@ export function trouble(facts: Facts): string[] {
   }
   for (const [file, repairs] of byFile) {
     const times = repairs.length === 1 ? 'once' : `${repairs.length} times`;
-    const reasons = repairs.map((r) => r.reason).join('; ');
-    lines.push(`${basename(file)} was sent back ${times}: ${reasons}`);
+    lines.push(`${basename(file)} was sent back ${times}${describeReasons(facts, file, repairs.map((r) => r.reason))}`);
   }
 
   // Restarts

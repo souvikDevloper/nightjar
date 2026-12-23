@@ -1,6 +1,6 @@
 import type { Facts } from './facts.ts';
 import { count } from './format.ts';
-import { headline, trouble, numbers, limits, STOPPED_BY } from './words.ts';
+import { headline, trouble, numbers, limits, sameCheck, STOPPED_BY } from './words.ts';
 
 function escapeMd(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -27,6 +27,8 @@ export function toMarkdown(facts: Facts): string {
   if (facts.parked.length === 0) {
     lines.push('Nothing.');
   } else {
+    const common = sameCheck(facts);
+    if (common) lines.push(common, '');
     for (const p of facts.parked) {
       const sourceText = STOPPED_BY[p.cause];
       lines.push(`- **${escapeTableCell(p.file)}** (stopped by ${sourceText}): ${escapeTableCell(p.reason)}`);

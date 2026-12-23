@@ -3,6 +3,8 @@
 ![The night in four drawings](strip.svg)
 
 ## Needs you
+The same check, same-tests, stopped all 6. Look for one common cause first.
+
 - **src/__tests__/devtools.server.test.tsx** (stopped by the proof): same-tests: Missing: DevTool &gt; render on the server without accessing window
 - **src/__tests__/watch.server.test.tsx** (stopped by the proof): same-tests: Missing: Watch with SSR &gt; be rendered correctly
 - **src/__tests__/formStateSubscribe.server.test.tsx** (stopped by the proof): same-tests: Missing: FormStateSubscribe with SSR &gt; render correctly
@@ -26,12 +28,12 @@ They passed every check, but lines changed beyond imports and `jest` to `vi`.
 - Paused to keep the pace: 205 min
 
 ## What went wrong
-- devtools.server.test.tsx was sent back 2 times: same-tests: Missing: DevTool &gt; render on the server without accessing window; same-tests: Missing: DevTool &gt; render on the server without accessing window
-- watch.server.test.tsx was sent back 2 times: same-tests: Missing: Watch with SSR &gt; be rendered correctly; same-tests: Missing: Watch with SSR &gt; be rendered correctly
-- formStateSubscribe.server.test.tsx was sent back 2 times: same-tests: Missing: FormStateSubscribe with SSR &gt; render correctly; same-tests: Missing: FormStateSubscribe with SSR &gt; render correctly
-- controller.server.test.tsx was sent back 2 times: same-tests: Missing: Controller with SSR &gt; render correctly with as with component; same-tests: Missing: Controller with SSR &gt; render correctly with as with component
-- useFormContext.server.test.tsx was sent back 2 times: same-tests: Missing: FormProvider &gt; work correctly with Controller, useWatch, useFormState.; same-tests: Missing: FormProvider &gt; work correctly with Controller, useWatch, useFormState.
-- useForm.server.test.tsx was sent back 2 times: same-tests: Missing: useForm with SSR &gt; display error with errors prop, useForm with SSR &gt; not output error, useForm with SSR &gt; not pass down constrained API for server side rendering, useForm with SSR &gt; only output the required attribute …; same-tests: Missing: useForm with SSR &gt; display error with errors prop, useForm with SSR &gt; not output error, useForm with SSR &gt; not pass down constrained API for server side rendering, useForm with SSR &gt; only output the required attribute …
+- devtools.server.test.tsx was sent back 2 times for the same reason, then left for you.
+- watch.server.test.tsx was sent back 2 times for the same reason, then left for you.
+- formStateSubscribe.server.test.tsx was sent back 2 times for the same reason, then left for you.
+- controller.server.test.tsx was sent back 2 times for the same reason, then left for you.
+- useFormContext.server.test.tsx was sent back 2 times for the same reason, then left for you.
+- useForm.server.test.tsx was sent back 2 times for the same reason, then left for you.
 
 ## What the checks could not show
 For 17 of the 69 moved files Jest noticed none of the planted bugs, so that check proved nothing for them. The other checks passed.

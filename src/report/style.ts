@@ -127,6 +127,7 @@ th {
 }
 a {
   color: var(--link);
+  text-underline-offset: 4px;
 }
 a:hover {
   text-decoration: none;

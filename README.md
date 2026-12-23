@@ -33,7 +33,8 @@ restart. Read the [report](runs/2026-12-23/report.md) or the [log](runs/2026-12-
 | Cost | $3.43 |
 
 It takes one file every five minutes, so that the money lasts for the whole shift; 205 minutes were such
-pauses. SonarQube passed all 69 files, so in this run every refusal came from the proof.
+pauses. SonarQube passed all 69 files, so in this run every refusal came from the proof. For 17 small files
+Jest itself noticed none of the planted bugs, and the report says so.
 
 **The six refusals had one cause, and it was our mistake.** Jest runs the `*.server.test.tsx` files twice, in
 Node and in a simulated browser. Our Vitest setup ran them once. All tests were green, but the crew saw that
