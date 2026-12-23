@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Night shift report</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --page: #f3f3f8;
+  --card: #ffffff;
+  --ink: #1b1a2b;
+  --soft: #5c5e7a;
+  --line: #d8d9e6;
+  --moved: #1f8376;
+  --parked: #c8481f;
+  --link: #3c46a8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #141422;
+    --card: #1f2036;
+    --ink: #ecebf5;
+    --soft: #a9abc8;
+    --line: #353759;
+    --moved: #4fc3b0;
+    --parked: #f0825a;
+    --link: #a9b4ff;
+  }
+}
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  margin: 0;
+}
+main {
+  max-width: 960px;
+  margin: auto;
+  padding: 32px 20px 64px;
+}
+h1 {
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+.when {
+  color: var(--soft);
+  margin: 0 0 16px;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 650;
+  margin: 40px 0 10px;
+}
+.strip {
+  overflow-x: auto;
+  margin: 24px 0;
+}
+.strip svg {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+}
+.card h2 {
+  margin-top: 0;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.card-parked {
+  border-left: 5px solid var(--parked);
+}
+.card-clear {
+  border-left: 5px solid var(--moved);
+}
+.filename {
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.numbers {
+  background: var(--line);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.number-cell {
+  background: var(--card);
+  padding: 12px 16px;
+}
+.number-label {
+  font-size: 13px;
+  color: var(--soft);
+  margin: 0 0 4px;
+}
+.number-value {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 7px 10px 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  color: var(--soft);
+  font-weight: 500;
+}
+.number-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+a {
+  color: var(--link);
+}
+a:hover {
+  text-decoration: none;
+}
+.nothing {
+  color: var(--soft);
+}
+ul {
+  margin: 0;
+  padding-left: 1.5em;
+}
+li {
+  margin: 4px 0;
+}
+code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+}
+details {
+  margin-top: 40px;
+}
+summary {
+  font-size: 20px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.timeline {
+  overflow-x: auto;
+}
+.timeline svg {
+  display: block;
+  width: 100%;
+  min-width: 700px;
+  height: auto;
+}
+.hour {
+  stroke: var(--line);
+}
+.hour-label {
+  font-size: 11px;
+  fill: var(--soft);
+}
+.name {
+  font-size: 12px;
+  fill: var(--ink);
+}
+.moved, .stripe {
+  fill: var(--moved);
+  background: var(--moved);
+}
+.stripe {
+  fill: var(--parked);
+}
+.parked {
+  fill: url(#hatch);
+  stroke: var(--parked);
+  background: repeating-linear-gradient(45deg, var(--parked) 0 2px, var(--card) 2px 5px);
+}
+.restart {
+  stroke: var(--parked);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--soft);
+}
+.legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+.legend i.parked {
+  outline: 1px solid var(--parked);
+}
+.legend i.restart {
+  width: 0;
+  border-left: 2px dashed var(--parked);
+  border-radius: 0;
+}
+</style>
+</head>
+<body><main>
+<h1>69 test files moved. 6 need you.</h1>
+<p class="when">Night of 23 December 2026, 09:46 to 15:53, times in Asia/Calcutta</p>
+<div class="strip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 350" role="img" aria-label="The night as a comic strip">
+<defs><clipPath id="frame"><rect width="295" height="350" rx="12"/></clipPath>
+<symbol id="bird" viewBox="0 0 120 100"><path d="M8 62c10-26 34-40 62-36 14 2 24 10 28 20l14 6-14 5c-4 18-22 29-44 29-14 0-26-4-34-11L4 88z" fill="#8a6a50"/><path d="M30 60c10-14 28-18 44-10-6 18-28 26-46 20z" fill="#5a4334"/><path d="M36 62l30-8M40 68l24-7" stroke="#b9977a" stroke-width="2"/></symbol>
+<symbol id="awake" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#fff4d6"/><circle cx="12" cy="10" r="4" fill="#1b1a2b"/></symbol>
+<symbol id="asleep" viewBox="0 0 20 20"><path d="M3 9c4 5 10 5 14 0" stroke="#1b1a2b" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="moon" viewBox="0 0 40 40"><path d="M27 4a17 17 0 1 0 9 25A15 15 0 0 1 27 4z" fill="#f6e3a1"/></symbol>
+<symbol id="sheet" viewBox="0 0 60 76"><path d="M4 3h38l14 14v56H4z" fill="#fbf7ea"/><path d="M42 3v14h14z" fill="#d8d2bd"/><path d="M13 28h32M13 37h26M13 46h32M13 55h18" stroke="#a7a28f" stroke-width="3"/></symbol>
+<symbol id="tick" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#2a9d8f"/><path d="M11 21l7 7 12-15" stroke="#fff" stroke-width="4.5" fill="none"/></symbol>
+<symbol id="cross" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#d6492a"/><path d="M13 13l14 14M27 13L13 27" stroke="#fff" stroke-width="4.5"/></symbol>
+<symbol id="bug" viewBox="0 0 60 50"><path d="M14 14l-8-8M46 14l8-8M10 27H1M50 27h9M14 38l-8 8M46 38l8 8" stroke="#d6492a" stroke-width="3"/><ellipse cx="30" cy="28" rx="19" ry="17" fill="#d6492a"/><path d="M30 12v33" stroke="#1b1a2b" stroke-width="2.5"/><circle cx="22" cy="24" r="3" fill="#1b1a2b"/><circle cx="38" cy="24" r="3" fill="#1b1a2b"/><circle cx="23" cy="35" r="2.5" fill="#1b1a2b"/><circle cx="37" cy="35" r="2.5" fill="#1b1a2b"/></symbol></defs>
+<g transform="translate(0,0)" clip-path="url(#frame)"><rect width="295" height="350" fill="#1b1a2b"/><g fill="#f6e3a1"><circle cx="38" cy="34" r="2"/><circle cx="92" cy="72" r="1.5"/><circle cx="132" cy="26" r="2"/><circle cx="188" cy="58" r="1.5"/><circle cx="262" cy="96" r="2"/><circle cx="22" cy="98" r="1.5"/></g><use href="#moon" x="214" y="18" width="58" height="58"/><path d="M-5 218c70-10 150 6 305-6v12c-120 12-220-4-305 8z" fill="#3a2a2a"/><use href="#bird" x="34" y="104" width="138" height="115"/><use href="#awake" x="122" y="144" width="19" height="19"/><rect x="180" y="146" width="84" height="56" rx="5" fill="#0f0e1a"/><rect x="186" y="152" width="72" height="44" fill="#9ad1c0"/><path d="M168 202h108l-7 9h-94z" fill="#6b6f92"/><path d="M193 162h34M193 171h50M193 180h26M193 189h42" stroke="#1d6b61" stroke-width="3.5"/><rect y="250" width="295" height="100" fill="#fbf7ea"/><text fill="#1b1a2b" font-family="system-ui, sans-serif" font-size="17"><tspan x="16" y="294">09:46. 129 test files to move.</tspan><tspan x="16" y="316">The night crew clocks in.</tspan></text></g>
+<g transform="translate(315,0)" clip-path="url(#frame)"><rect width="295" height="350" fill="#26264a"/><g fill="#f6e3a1"><circle cx="38" cy="34" r="2"/><circle cx="92" cy="72" r="1.5"/><circle cx="132" cy="26" r="2"/><circle cx="188" cy="58" r="1.5"/><circle cx="262" cy="96" r="2"/><circle cx="22" cy="98" r="1.5"/></g><path d="M-5 218c70-10 150 6 305-6v12c-120 12-220-4-305 8z" fill="#3a2a2a"/><use href="#bird" x="34" y="104" width="138" height="115"/><use href="#awake" x="122" y="144" width="19" height="19"/><g transform="rotate(7 225 130)"><use href="#sheet" x="180" y="76" width="92" height="116"/><use href="#cross" x="222" y="146" width="52" height="52"/></g><rect y="250" width="295" height="100" fill="#fbf7ea"/><text fill="#1b1a2b" font-family="system-ui, sans-serif" font-size="17"><tspan x="16" y="294">devtools.server.test.tsx was sent</tspan><tspan x="16" y="316">back 2 times. The proof said no.</tspan></text></g>
+<g transform="translate(630,0)" clip-path="url(#frame)"><rect width="295" height="350" fill="#2e2f5e"/><g fill="#f6e3a1"><circle cx="38" cy="34" r="2"/><circle cx="92" cy="72" r="1.5"/><circle cx="132" cy="26" r="2"/><circle cx="188" cy="58" r="1.5"/><circle cx="262" cy="96" r="2"/><circle cx="22" cy="98" r="1.5"/></g><path d="M-5 218c70-10 150 6 305-6v12c-120 12-220-4-305 8z" fill="#3a2a2a"/><use href="#bird" x="34" y="104" width="138" height="115"/><use href="#awake" x="122" y="144" width="19" height="19"/><use href="#bug" x="186" y="150" width="72" height="60"/><use href="#bug" x="214" y="76" width="42" height="35"/><rect y="250" width="295" height="100" fill="#fbf7ea"/><text fill="#1b1a2b" font-family="system-ui, sans-serif" font-size="17"><tspan x="16" y="283">259 bugs planted on purpose. Jest</tspan><tspan x="16" y="305">caught them, so Vitest had to as</tspan><tspan x="16" y="327">well.</tspan></text></g>
+<g transform="translate(945,0)" clip-path="url(#frame)"><rect width="295" height="350" fill="#f9d8a8"/><circle cx="66" cy="112" r="40" fill="#f2994a"/><path d="M-5 128c60-22 120-14 170-4s90 4 135-8v130H-5z" fill="#e7a77c"/><path d="M-5 218c70-10 150 6 305-6v12c-120 12-220-4-305 8z" fill="#3a2a2a"/><use href="#bird" x="34" y="104" width="138" height="115"/><use href="#asleep" x="122" y="144" width="19" height="19"/><use href="#sheet" x="188" y="116" width="68" height="86"/><use href="#sheet" x="195" y="107" width="68" height="86"/><use href="#sheet" x="202" y="98" width="68" height="86"/><use href="#tick" x="232" y="160" width="44" height="44"/><rect y="250" width="295" height="100" fill="#fbf7ea"/><text fill="#1b1a2b" font-family="system-ui, sans-serif" font-size="17"><tspan x="16" y="294">15:53. 69 files moved. 6 need</tspan><tspan x="16" y="316">you. Nightjars sleep by day.</tspan></text></g>
+</svg></div>
+<div class="card card-parked"><h2>Needs you</h2><ul><li><span class="filename">src/__tests__/devtools.server.test.tsx</span> (stopped by the proof): same-tests: Missing: DevTool &gt; render on the server without accessing window</li>
+<li><span class="filename">src/__tests__/watch.server.test.tsx</span> (stopped by the proof): same-tests: Missing: Watch with SSR &gt; be rendered correctly</li>
+<li><span class="filename">src/__tests__/formStateSubscribe.server.test.tsx</span> (stopped by the proof): same-tests: Missing: FormStateSubscribe with SSR &gt; render correctly</li>
+<li><span class="filename">src/__tests__/controller.server.test.tsx</span> (stopped by the proof): same-tests: Missing: Controller with SSR &gt; render correctly with as with component</li>
+<li><span class="filename">src/__tests__/useFormContext.server.test.tsx</span> (stopped by the proof): same-tests: Missing: FormProvider &gt; work correctly with Controller, useWatch, useFormState.</li>
+<li><span class="filename">src/__tests__/useForm.server.test.tsx</span> (stopped by the proof): same-tests: Missing: useForm with SSR &gt; display error with errors prop, useForm with SSR &gt; not output error, useForm with SSR &gt; not pass down constrained API for server side rendering, useForm with SSR &gt; only output the required attribute …</li></ul></div>
+<h2>Read these first</h2>
+<p>They passed every check, but lines changed beyond imports and <code>jest</code> to <code>vi</code>.</p>
+<ul><li><a href="https://github.com/souvikDevloper/react-hook-form/pull/38"><span class="filename">src/__tests__/utils/live.test.ts</span></a>: 12 lines rewritten</li>
+<li><a href="https://github.com/souvikDevloper/react-hook-form/pull/29"><span class="filename">src/__tests__/logic/unsetEmptyArray.test.ts</span></a>: 8 lines rewritten</li></ul>
+<h2>The night, file by file</h2>
+<div class="timeline"><svg viewBox="0 0 960 1376" role="img" aria-label="When each file was worked on">
+<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect class="stripe" width="2.5" height="5"/></pattern></defs>
+<path class="hour" d="M250 0V1376"/><text class="hour-label" x="254" y="12">09:00</text><path class="hour" d="M351.7 0V1376"/><text class="hour-label" x="355.7" y="12">10:00</text><path class="hour" d="M453.3 0V1376"/><text class="hour-label" x="457.3" y="12">11:00</text><path class="hour" d="M555 0V1376"/><text class="hour-label" x="559" y="12">12:00</text><path class="hour" d="M656.6 0V1376"/><text class="hour-label" x="660.6" y="12">13:00</text><path class="hour" d="M758.3 0V1376"/><text class="hour-label" x="762.3" y="12">14:00</text><path class="hour" d="M859.9 0V1376"/><text class="hour-label" x="863.9" y="12">15:00</text><text class="name" x="0" y="35">isCheckBoxInput.test.ts</text><rect class="moved" x="329.2" y="26" width="3.5" height="10" rx="2"><title>isCheckBoxInput.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="53">noop.test.ts</text><rect class="moved" x="337.6" y="44" width="3.3" height="10" rx="2"><title>noop.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="71">isMultipleSelect.test.ts</text><rect class="moved" x="345.9" y="62" width="3.6" height="10" rx="2"><title>isMultipleSelect.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="89">getFieldValueAs.test.ts</text><rect class="moved" x="354.2" y="80" width="3.1" height="10" rx="2"><title>getFieldValueAs.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="107">isFileList.test.ts</text><rect class="moved" x="362.5" y="98" width="3.3" height="10" rx="2"><title>isFileList.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="125">objectHasFunction.test.ts</text><rect class="moved" x="370.8" y="116" width="3.5" height="10" rx="2"><title>objectHasFunction.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="143">isKey.test.ts</text><rect class="moved" x="379.1" y="134" width="3.7" height="10" rx="2"><title>isKey.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="161">compact.test.ts</text><rect class="moved" x="387.4" y="152" width="3.5" height="10" rx="2"><title>compact.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="179">getFocusFieldName.test.ts</text><rect class="moved" x="395.7" y="170" width="3.2" height="10" rx="2"><title>getFocusFieldName.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="197">isUndefined.test.ts</text><rect class="moved" x="404" y="188" width="3.2" height="10" rx="2"><title>isUndefined.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="215">getValueAndMessage.test.ts</text><rect class="moved" x="412.3" y="206" width="3.2" height="10" rx="2"><title>getValueAndMessage.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="233">devtools.server.test.tsx</text><rect class="parked" x="420.5" y="224" width="3.9" height="10" rx="2"><title>devtools.server.test.tsx, 2 min, parked</title></rect><text class="name" x="0" y="251">watch.server.test.tsx</text><rect class="parked" x="428.8" y="242" width="4.3" height="10" rx="2"><title>watch.server.test.tsx, 2 min, parked</title></rect><text class="name" x="0" y="269">convertToArrayPayload.test.ts</text><rect class="moved" x="437.2" y="260" width="2.9" height="10" rx="2"><title>convertToArrayPayload.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="287">formStateSubscribe.server.test.tsx</text><rect class="parked" x="445.4" y="278" width="5.0" height="10" rx="2"><title>formStateSubscribe.server.test.tsx, 2 min, parked</title></rect><text class="name" x="0" y="305">isNullOrUndefined.test.ts</text><rect class="moved" x="453.8" y="296" width="3.3" height="10" rx="2"><title>isNullOrUndefined.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="323">isRadioOrCheckbox.test.ts</text><rect class="moved" x="462.1" y="314" width="3.6" height="10" rx="2"><title>isRadioOrCheckbox.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="341">isBoolean.test.ts</text><rect class="moved" x="470.4" y="332" width="3.2" height="10" rx="2"><title>isBoolean.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="359">generateId.test.ts</text><rect class="moved" x="478.7" y="350" width="3.1" height="10" rx="2"><title>generateId.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="377">controller.server.test.tsx</text><rect class="parked" x="486.9" y="368" width="3.5" height="10" rx="2"><title>controller.server.test.tsx, 2 min, parked</title></rect><text class="name" x="0" y="395">isFunction.test.ts</text><rect class="moved" x="495.2" y="386" width="2.3" height="10" rx="2"><title>isFunction.test.ts, 82 s, moved</title></rect><text class="name" x="0" y="413">isObject.test.ts</text><rect class="moved" x="503.4" y="404" width="3.0" height="10" rx="2"><title>isObject.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="431">stringToPath.test.ts</text><rect class="moved" x="511.7" y="422" width="4.4" height="10" rx="2"><title>stringToPath.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="449">unsetEmptyArray.test.ts</text><rect class="moved" x="520" y="440" width="4.1" height="10" rx="2"><title>unsetEmptyArray.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="467">isEmptyObject.test.ts</text><rect class="moved" x="528.3" y="458" width="3.2" height="10" rx="2"><title>isEmptyObject.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="485">isString.test.ts</text><rect class="moved" x="536.5" y="476" width="3.0" height="10" rx="2"><title>isString.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="503">fillEmptyArray.test.ts</text><rect class="moved" x="544.8" y="494" width="3.1" height="10" rx="2"><title>fillEmptyArray.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="521">getRuleValue.test.ts</text><rect class="moved" x="553" y="512" width="3.3" height="10" rx="2"><title>getRuleValue.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="539">isTraversable.test.ts</text><rect class="moved" x="561.3" y="530" width="3.5" height="10" rx="2"><title>isTraversable.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="557">missingControl.test.tsx</text><rect class="moved" x="569.6" y="548" width="3.8" height="10" rx="2"><title>missingControl.test.tsx, 2 min, moved</title></rect><text class="name" x="0" y="575">isPlainObject.test.ts</text><rect class="moved" x="577.9" y="566" width="3.1" height="10" rx="2"><title>isPlainObject.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="593">isPrimitive.test.ts</text><rect class="moved" x="586.2" y="584" width="3.0" height="10" rx="2"><title>isPrimitive.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="611">live.test.ts</text><rect class="moved" x="594.4" y="602" width="4.4" height="10" rx="2"><title>live.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="629">getEventValue.test.ts</text><rect class="moved" x="602.7" y="620" width="3.6" height="10" rx="2"><title>getEventValue.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="647">formData.test.ts</text><rect class="moved" x="611" y="638" width="3.3" height="10" rx="2"><title>formData.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="665">update.test.ts</text><rect class="moved" x="619.3" y="656" width="3.5" height="10" rx="2"><title>update.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="683">controller.reset-blur.test.tsx</text><rect class="moved" x="627.5" y="674" width="5.0" height="10" rx="2"><title>controller.reset-blur.test.tsx, 2 min, moved</title></rect><text class="name" x="0" y="701">getValidateError.test.ts</text><rect class="moved" x="635.8" y="692" width="3.2" height="10" rx="2"><title>getValidateError.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="719">cloneObject.sparse.test.ts</text><rect class="moved" x="644.1" y="710" width="4.6" height="10" rx="2"><title>cloneObject.sparse.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="737">getRadioValue.test.ts</text><rect class="moved" x="652.4" y="728" width="3.3" height="10" rx="2"><title>getRadioValue.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="755">getValidationModes.test.ts</text><rect class="moved" x="660.7" y="746" width="3.0" height="10" rx="2"><title>getValidationModes.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="773">validationModeChecker.test.ts</text><rect class="moved" x="668.9" y="764" width="3.6" height="10" rx="2"><title>validationModeChecker.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="791">useFormContext.server.test.tsx</text><rect class="parked" x="677.2" y="782" width="4.0" height="10" rx="2"><title>useFormContext.server.test.tsx, 2 min, parked</title></rect><text class="name" x="0" y="809">set.test.ts</text><rect class="moved" x="685.5" y="800" width="3.1" height="10" rx="2"><title>set.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="827">swap.test.ts</text><rect class="moved" x="693.8" y="818" width="3.1" height="10" rx="2"><title>swap.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="845">nested-null.test.tsx</text><rect class="moved" x="702" y="836" width="4.6" height="10" rx="2"><title>nested-null.test.tsx, 2 min, moved</title></rect><text class="name" x="0" y="863">shouldSubscribeByName.test.ts</text><rect class="moved" x="710.3" y="854" width="3.5" height="10" rx="2"><title>shouldSubscribeByName.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="881">move.test.ts</text><rect class="moved" x="718.6" y="872" width="3.2" height="10" rx="2"><title>move.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="899">useWatch.nativeReset.test.tsx</text><rect class="moved" x="726.9" y="890" width="8.9" height="10" rx="2"><title>useWatch.nativeReset.test.tsx, 5 min, moved</title></rect><text class="name" x="0" y="917">has.test.ts</text><rect class="moved" x="735.9" y="908" width="3.4" height="10" rx="2"><title>has.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="935">isNameInFieldArray.test.ts</text><rect class="moved" x="744.1" y="926" width="3.5" height="10" rx="2"><title>isNameInFieldArray.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="953">json.test.ts</text><rect class="moved" x="752.4" y="944" width="3.3" height="10" rx="2"><title>json.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="971">prepend.test.ts</text><rect class="moved" x="760.8" y="962" width="3.4" height="10" rx="2"><title>prepend.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="989">collectDirtyFieldNames.test.ts</text><rect class="moved" x="768.9" y="980" width="4.6" height="10" rx="2"><title>collectDirtyFieldNames.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="1007">hasPromiseValidation.test.ts</text><rect class="moved" x="777.3" y="998" width="4.7" height="10" rx="2"><title>hasPromiseValidation.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="1025">getFieldValue.test.ts</text><rect class="moved" x="785.6" y="1016" width="4.7" height="10" rx="2"><title>getFieldValue.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="1043">nullDefault.test.tsx</text><rect class="moved" x="793.9" y="1034" width="6.2" height="10" rx="2"><title>nullDefault.test.tsx, 3 min, moved</title></rect><text class="name" x="0" y="1061">append.test.ts</text><rect class="moved" x="802.3" y="1052" width="2.9" height="10" rx="2"><title>append.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="1079">appendErrors.test.ts</text><rect class="moved" x="810.5" y="1070" width="2.9" height="10" rx="2"><title>appendErrors.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="1097">insert.test.ts</text><rect class="moved" x="818.7" y="1088" width="3.5" height="10" rx="2"><title>insert.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="1115">extractFormValues.test.ts</text><rect class="moved" x="827" y="1106" width="3.4" height="10" rx="2"><title>extractFormValues.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="1133">shouldRenderFormState.test.ts</text><rect class="moved" x="835.3" y="1124" width="4.0" height="10" rx="2"><title>shouldRenderFormState.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="1151">staleValidation.test.tsx</text><rect class="moved" x="843.6" y="1142" width="4.8" height="10" rx="2"><title>staleValidation.test.tsx, 2 min, moved</title></rect><text class="name" x="0" y="1169">unregisterParentDisabled.test.tsx</text><rect class="moved" x="852" y="1160" width="5.0" height="10" rx="2"><title>unregisterParentDisabled.test.tsx, 2 min, moved</title></rect><text class="name" x="0" y="1187">get.test.ts</text><rect class="moved" x="860.3" y="1178" width="3.4" height="10" rx="2"><title>get.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="1205">getResolverOptions.test.ts</text><rect class="moved" x="868.8" y="1196" width="5.7" height="10" rx="2"><title>getResolverOptions.test.ts, 3 min, moved</title></rect><text class="name" x="0" y="1223">hasValidation.test.ts</text><rect class="moved" x="877.2" y="1214" width="3.8" height="10" rx="2"><title>hasValidation.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="1241">skipValidation.test.ts</text><rect class="moved" x="885.6" y="1232" width="2.9" height="10" rx="2"><title>skipValidation.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="1259">useForm.server.test.tsx</text><rect class="parked" x="893.8" y="1250" width="5.6" height="10" rx="2"><title>useForm.server.test.tsx, 3 min, parked</title></rect><text class="name" x="0" y="1277">remove.test.ts</text><rect class="moved" x="902.2" y="1268" width="3.8" height="10" rx="2"><title>remove.test.ts, 2 min, moved</title></rect><text class="name" x="0" y="1295">disabledRadioFocus.test.tsx</text><rect class="moved" x="910.5" y="1286" width="4.9" height="10" rx="2"><title>disabledRadioFocus.test.tsx, 2 min, moved</title></rect><text class="name" x="0" y="1313">isWatched.test.ts</text><rect class="moved" x="918.9" y="1304" width="3.2" height="10" rx="2"><title>isWatched.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="1331">createSubject.test.ts</text><rect class="moved" x="927.2" y="1322" width="3.3" height="10" rx="2"><title>createSubject.test.ts, 1 min, moved</title></rect><text class="name" x="0" y="1349">async-root-ownership.test.tsx</text><rect class="moved" x="935.5" y="1340" width="5.2" height="10" rx="2"><title>async-root-ownership.test.tsx, 3 min, moved</title></rect><text class="name" x="0" y="1367">devtools.test.tsx</text><rect class="moved" x="943.8" y="1358" width="6.2" height="10" rx="2"><title>devtools.test.tsx, 3 min, moved</title></rect>
+</svg></div>
+<ul class="legend"><li><i class="moved"></i>moved</li><li><i class="parked"></i>parked (striped)</li></ul>
+<h2>The night in numbers</h2><div class="numbers"><div class="number-cell"><p class="number-label">Test files moved</p><p class="number-value">69 of 129</p></div>
+<div class="number-cell"><p class="number-label">Tests in them</p><p class="number-value">258</p></div>
+<div class="number-cell"><p class="number-label">Planted bugs caught again</p><p class="number-value">259</p></div>
+<div class="number-cell"><p class="number-label">Sent back for repair</p><p class="number-value">12</p></div>
+<div class="number-cell"><p class="number-label">Not reached</p><p class="number-value">54</p></div>
+<div class="number-cell"><p class="number-label">Time</p><p class="number-value">09:46 to 15:53, 6 h 6 min</p></div>
+<div class="number-cell"><p class="number-label">Spent</p><p class="number-value">$3.43, of which Tirion $3.37 and Omega's agents $0.06</p></div>
+<div class="number-cell"><p class="number-label">Paused to keep the pace</p><p class="number-value">205 min</p></div></div>
+<h2>What went wrong</h2><ul><li>devtools.server.test.tsx was sent back 2 times: same-tests: Missing: DevTool &gt; render on the server without accessing window; same-tests: Missing: DevTool &gt; render on the server without accessing window</li>
+<li>watch.server.test.tsx was sent back 2 times: same-tests: Missing: Watch with SSR &gt; be rendered correctly; same-tests: Missing: Watch with SSR &gt; be rendered correctly</li>
+<li>formStateSubscribe.server.test.tsx was sent back 2 times: same-tests: Missing: FormStateSubscribe with SSR &gt; render correctly; same-tests: Missing: FormStateSubscribe with SSR &gt; render correctly</li>
+<li>controller.server.test.tsx was sent back 2 times: same-tests: Missing: Controller with SSR &gt; render correctly with as with component; same-tests: Missing: Controller with SSR &gt; render correctly with as with component</li>
+<li>useFormContext.server.test.tsx was sent back 2 times: same-tests: Missing: FormProvider &gt; work correctly with Controller, useWatch, useFormState.; same-tests: Missing: FormProvider &gt; work correctly with Controller, useWatch, useFormState.</li>
+<li>useForm.server.test.tsx was sent back 2 times: same-tests: Missing: useForm with SSR &gt; display error with errors prop, useForm with SSR &gt; not output error, useForm with SSR &gt; not pass down constrained API for server side rendering, useForm with SSR &gt; only output the required attribute …; same-tests: Missing: useForm with SSR &gt; display error with errors prop, useForm with SSR &gt; not output error, useForm with SSR &gt; not pass down constrained API for server side rendering, useForm with SSR &gt; only output the required attribute …</li></ul>
+<h2>What the checks could not show</h2><p>For 17 of the 69 moved files Jest noticed none of the planted bugs, so that check proved nothing for them. The other checks passed.</p>
+<details><summary>All moved files</summary>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th class="number-col">Tests</th><th class="number-col">Bugs caught</th><th class="number-col">Repairs</th><th class="number-col">Cost</th></tr></thead>
+<tbody><tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/10"><span class="filename">src/__tests__/utils/isCheckBoxInput.test.ts</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/11"><span class="filename">src/__tests__/utils/noop.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/12"><span class="filename">src/__tests__/utils/isMultipleSelect.test.ts</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/13"><span class="filename">src/__tests__/logic/getFieldValueAs.test.ts</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/14"><span class="filename">src/__tests__/utils/isFileList.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/15"><span class="filename">src/__tests__/utils/objectHasFunction.test.ts</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">4</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/16"><span class="filename">src/__tests__/utils/isKey.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/17"><span class="filename">src/__tests__/utils/compact.test.ts</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/18"><span class="filename">src/__tests__/logic/getFocusFieldName.test.ts</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/19"><span class="filename">src/__tests__/utils/isUndefined.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/20"><span class="filename">src/__tests__/logic/getValueAndMessage.test.ts</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">3</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/21"><span class="filename">src/__tests__/utils/convertToArrayPayload.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/22"><span class="filename">src/__tests__/utils/isNullOrUndefined.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/23"><span class="filename">src/__tests__/utils/isRadioOrCheckbox.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">3</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/24"><span class="filename">src/__tests__/utils/isBoolean.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/25"><span class="filename">src/__tests__/logic/generateId.test.ts</span></a></td>
+  <td class="number-col">3</td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/26"><span class="filename">src/__tests__/utils/isFunction.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/27"><span class="filename">src/__tests__/utils/isObject.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/28"><span class="filename">src/__tests__/utils/stringToPath.test.ts</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/29"><span class="filename">src/__tests__/logic/unsetEmptyArray.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">4</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.06</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/30"><span class="filename">src/__tests__/utils/isEmptyObject.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">3</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/31"><span class="filename">src/__tests__/utils/isString.test.ts</span></a></td>
+  <td class="number-col">3</td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/32"><span class="filename">src/__tests__/utils/fillEmptyArray.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/33"><span class="filename">src/__tests__/logic/getRuleValue.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">3</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/34"><span class="filename">src/__tests__/utils/isTraversable.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">7</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/35"><span class="filename">src/__tests__/missingControl.test.tsx</span></a></td>
+  <td class="number-col">4</td>
+  <td class="number-col">6</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/36"><span class="filename">src/__tests__/isPlainObject.test.ts</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">3</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/37"><span class="filename">src/__tests__/utils/isPrimitive.test.ts</span></a></td>
+  <td class="number-col">8</td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/38"><span class="filename">src/__tests__/utils/live.test.ts</span></a></td>
+  <td class="number-col">3</td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.09</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/39"><span class="filename">src/__tests__/logic/getEventValue.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">5</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/40"><span class="filename">src/__tests__/utils/formData.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">8</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/41"><span class="filename">src/__tests__/utils/update.test.ts</span></a></td>
+  <td class="number-col">3</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/42"><span class="filename">src/__tests__/controller.reset-blur.test.tsx</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">9</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.07</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/43"><span class="filename">src/__tests__/logic/getValidateError.test.ts</span></a></td>
+  <td class="number-col">4</td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/44"><span class="filename">src/__tests__/utils/cloneObject.sparse.test.ts</span></a></td>
+  <td class="number-col">4</td>
+  <td class="number-col">12</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/45"><span class="filename">src/__tests__/logic/getRadioValue.test.ts</span></a></td>
+  <td class="number-col">3</td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/46"><span class="filename">src/__tests__/logic/getValidationModes.test.ts</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/47"><span class="filename">src/__tests__/utils/validationModeChecker.test.ts</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/48"><span class="filename">src/__tests__/utils/set.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">5</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/49"><span class="filename">src/__tests__/utils/swap.test.ts</span></a></td>
+  <td class="number-col">3</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/50"><span class="filename">src/__tests__/nested-null.test.tsx</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">10</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/51"><span class="filename">src/__tests__/logic/shouldSubscribeByName.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">6</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/52"><span class="filename">src/__tests__/utils/move.test.ts</span></a></td>
+  <td class="number-col">5</td>
+  <td class="number-col">4</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/53"><span class="filename">src/__tests__/useWatch.nativeReset.test.tsx</span></a></td>
+  <td class="number-col">3</td>
+  <td class="number-col">11</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/54"><span class="filename">src/__tests__/utils/has.test.ts</span></a></td>
+  <td class="number-col">5</td>
+  <td class="number-col">6</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/55"><span class="filename">src/__tests__/logic/isNameInFieldArray.test.ts</span></a></td>
+  <td class="number-col">2</td>
+  <td class="number-col">1</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/56"><span class="filename">src/__tests__/utils/json.test.ts</span></a></td>
+  <td class="number-col">8</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/57"><span class="filename">src/__tests__/utils/prepend.test.ts</span></a></td>
+  <td class="number-col">3</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/58"><span class="filename">src/__tests__/logic/collectDirtyFieldNames.test.ts</span></a></td>
+  <td class="number-col">8</td>
+  <td class="number-col">12</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/59"><span class="filename">src/__tests__/logic/hasPromiseValidation.test.ts</span></a></td>
+  <td class="number-col">6</td>
+  <td class="number-col">9</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/60"><span class="filename">src/__tests__/logic/getFieldValue.test.ts</span></a></td>
+  <td class="number-col">7</td>
+  <td class="number-col">8</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.05</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/61"><span class="filename">src/__tests__/useFieldArray/nullDefault.test.tsx</span></a></td>
+  <td class="number-col">1</td>
+  <td class="number-col">12</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/62"><span class="filename">src/__tests__/utils/append.test.ts</span></a></td>
+  <td class="number-col">10</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/63"><span class="filename">src/__tests__/logic/appendErrors.test.ts</span></a></td>
+  <td class="number-col">3</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/64"><span class="filename">src/__tests__/utils/insert.test.ts</span></a></td>
+  <td class="number-col">6</td>
+  <td class="number-col">0</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/65"><span class="filename">src/__tests__/utils/extractFormValues.test.ts</span></a></td>
+  <td class="number-col">7</td>
+  <td class="number-col">4</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/66"><span class="filename">src/__tests__/logic/shouldRenderFormState.test.ts</span></a></td>
+  <td class="number-col">8</td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/67"><span class="filename">src/__tests__/useFieldArray/staleValidation.test.tsx</span></a></td>
+  <td class="number-col">4</td>
+  <td class="number-col">7</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/68"><span class="filename">src/__tests__/useForm/unregisterParentDisabled.test.tsx</span></a></td>
+  <td class="number-col">5</td>
+  <td class="number-col">12</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.05</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/69"><span class="filename">src/__tests__/utils/get.test.ts</span></a></td>
+  <td class="number-col">9</td>
+  <td class="number-col">4</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/70"><span class="filename">src/__tests__/logic/getResolverOptions.test.ts</span></a></td>
+  <td class="number-col">4</td>
+  <td class="number-col">9</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.15</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/71"><span class="filename">src/__tests__/logic/hasValidation.test.ts</span></a></td>
+  <td class="number-col">12</td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/72"><span class="filename">src/__tests__/logic/skipValidation.test.ts</span></a></td>
+  <td class="number-col">10</td>
+  <td class="number-col">6</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.03</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/73"><span class="filename">src/__tests__/utils/remove.test.ts</span></a></td>
+  <td class="number-col">5</td>
+  <td class="number-col">2</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/74"><span class="filename">src/__tests__/disabledRadioFocus.test.tsx</span></a></td>
+  <td class="number-col">5</td>
+  <td class="number-col">10</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/75"><span class="filename">src/__tests__/logic/isWatched.test.ts</span></a></td>
+  <td class="number-col">6</td>
+  <td class="number-col">4</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.05</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/76"><span class="filename">src/__tests__/utils/createSubject.test.ts</span></a></td>
+  <td class="number-col">10</td>
+  <td class="number-col">4</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/77"><span class="filename">src/__tests__/async-root-ownership.test.tsx</span></a></td>
+  <td class="number-col">6</td>
+  <td class="number-col">9</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.13</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/souvikDevloper/react-hook-form/pull/78"><span class="filename">src/__tests__/devtools.test.tsx</span></a></td>
+  <td class="number-col">10</td>
+  <td class="number-col">12</td>
+  <td class="number-col">0</td>
+  <td class="number-col">$0.04</td>
+</tr></tbody>
+</table>
+</div></details>
+</main></body></html>
