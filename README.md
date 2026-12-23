@@ -20,6 +20,30 @@ The crew works on [a fork of react-hook-form](https://github.com/souvikDevloper/
 where you can read every pull request it opened. It never touches the original project. Its logs are in
 [`runs/`](runs).
 
+## The long run
+
+On 23 December 2026 the crew worked alone from 09:46 to 15:53 IST: 6 hours and 6 minutes, one start, no
+restart. Read the [report](runs/2026-12-23/report.md) or the [log](runs/2026-12-23/ledger.jsonl).
+
+| | |
+|---|---|
+| Test files moved and merged | 69, with 258 tests |
+| Refused and left on Jest | 6 |
+| Planted bugs that Jest caught, and Vitest caught too | 259 |
+| Cost | $3.43 |
+
+It takes one file every five minutes, so that the money lasts for the whole shift; 205 minutes were such
+pauses. SonarQube passed all 69 files, so in this run every refusal came from the proof.
+
+**The six refusals had one cause, and it was our mistake.** Jest runs the `*.server.test.tsx` files twice, in
+Node and in a simulated browser. Our Vitest setup ran them once. All tests were green, but the crew saw that
+half of the runs were missing and merged none of the six.
+
+After the run we ran the whole suite. Every moved file has as many tests as before, and the total is still
+2,211. It also showed that Jest did not skip the moved files when it ran all of them at once. Both mistakes
+were in the setup, and [one pull request](https://github.com/souvikDevloper/react-hook-form/pull/79) corrected
+them.
+
 ## Why this needs a crew
 
 Replacing `jest` with `vi` looks like the whole job. We tried that first on react-hook-form: 40 tests
@@ -114,7 +138,8 @@ You need `git`, the GitHub CLI (signed in), [Tirion](https://github.com/tirionco
 provider, and a SonarQube Cloud project for the repository.
 
 1. In the target repository, let Jest and Vitest run side by side from a list of moved files. For
-   react-hook-form that was [one pull request](https://github.com/souvikDevloper/react-hook-form/pull/1).
+   react-hook-form that was [one pull request](https://github.com/souvikDevloper/react-hook-form/pull/1) and
+   [a correction](https://github.com/souvikDevloper/react-hook-form/pull/79).
 2. `cp .env.example .env` and fill it in. `NIGHTJAR_MAX_USD` is the most the night may cost.
 3. `scripts/keep-going.sh`
 
