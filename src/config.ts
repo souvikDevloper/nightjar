@@ -48,14 +48,14 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     errors.push('NIGHTJAR_MAX_USD is required');
   } else {
     const trimmed = maxUsdStr.trim();
-    maxUsd = parseFloat(trimmed);
+    maxUsd = Number.parseFloat(trimmed);
     // Reject non-numbers, non-positive, Infinity, and strings like "10abc"
-    // parseFloat("10abc") returns 10, so we need to also check that the whole string parses
+    // Number.parseFloat("10abc") returns 10, so we need to also check that the whole string parses
     if (
-      isNaN(maxUsd) ||
+      Number.isNaN(maxUsd) ||
       maxUsd <= 0 ||
-      !isFinite(maxUsd) ||
-      /^\d*\.?\d+$/.test(trimmed) === false
+      !Number.isFinite(maxUsd) ||
+      /^(\d+(\.\d+)?|\.\d+)$/.test(trimmed) === false
     ) {
       errors.push('NIGHTJAR_MAX_USD must be a positive number');
     }
@@ -63,8 +63,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
 
   const maxRepairsStr = env.NIGHTJAR_MAX_REPAIRS || '2';
   let maxRepairs: number | undefined;
-  const parsedRepairs = parseInt(maxRepairsStr, 10);
-  if (isNaN(parsedRepairs) || parsedRepairs < 0 || parsedRepairs > 5 || maxRepairsStr.trim() !== String(parsedRepairs)) {
+  const parsedRepairs = Number.parseInt(maxRepairsStr, 10);
+  if (Number.isNaN(parsedRepairs) || parsedRepairs < 0 || parsedRepairs > 5 || maxRepairsStr.trim() !== String(parsedRepairs)) {
     errors.push('NIGHTJAR_MAX_REPAIRS must be between 0 and 5');
   } else {
     maxRepairs = parsedRepairs;

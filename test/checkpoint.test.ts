@@ -70,7 +70,9 @@ describe('CheckpointStore', () => {
     });
 
     it('silently ignores nonexistent key', () => {
-      store.remove('nonexistent');
+      assert.doesNotThrow(() => {
+        store.remove('nonexistent');
+      });
     });
   });
 
