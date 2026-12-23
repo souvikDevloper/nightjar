@@ -15,6 +15,8 @@ NIGHTJAR_RUNS_DIR=runs/2026-12-23 node src/cli.ts log
 | `2026-12-22-rehearsal-2` | Two starts with one file each. `replace.test.tsx` moves after the fix. |
 | `2026-12-22` | The first start with the whole list. Stopped by hand after two files, because the long run was moved to the next day. |
 | `2026-12-22-plug-pulled` | One file. Killed with `kill -9` while SonarQube was deciding, then started again. |
+| `2026-12-23-window-closed` | One of the six refused files, after the setup was corrected. The window was closed while SonarQube was deciding, then a new one was opened. |
+| `2026-12-23-video` | Another of the six, for the demo video. The window was closed at the same place. |
 
 `ledger.jsonl` is the log itself, one event per line. `console.log` is what the terminal showed.
 

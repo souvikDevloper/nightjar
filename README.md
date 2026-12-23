@@ -43,7 +43,9 @@ half of the runs were missing and merged none of the six.
 After the run we ran the whole suite. Every moved file has as many tests as before, and the total is still
 2,211. It also showed that Jest did not skip the moved files when it ran all of them at once. Both mistakes
 were in the setup, and [one pull request](https://github.com/souvikDevloper/react-hook-form/pull/79) corrected
-them.
+them. Since then the crew has moved two of the six
+([80](https://github.com/souvikDevloper/react-hook-form/pull/80),
+[81](https://github.com/souvikDevloper/react-hook-form/pull/81)).
 
 ## Why this needs a crew
 
@@ -111,8 +113,9 @@ again, and a merged one is not merged twice.
 
 `npm run plug-test` runs the real workflow, log and checkpoints with made-up steps, and kills the process
 with `SIGKILL` at four moments. It passes only when no finished step ran again. To see it with the real
-crew, close the terminal during a shift and start it again. We did that while Tirion was editing and while
-SonarQube was deciding; both logs are in [`runs/`](runs).
+crew, close the terminal during a shift and start it again. We killed it with `kill -9` while Tirion was
+editing and while SonarQube was deciding, and closed the window on it twice, once for the demo video. All
+four logs are in [`runs/`](runs).
 
 After a kill, Tirion can still be running and editing. The next start ends it first and puts back any bug
 that was planted at that moment.
@@ -173,7 +176,8 @@ current file finish.
   also wrote or rewrote the parts where Tirion's version did not hold up: `run-file.ts`, `connect.ts`,
   `recipes.ts`, `night.ts`, `lock.ts`, `leftovers.ts`, `automatic.ts`, `github.ts`, `snapshots.ts`,
   `rewrites.ts`, `cli.ts`, `status.ts`, the plug test, the comic strip and the timeline of the report,
-  with their tests. It made smaller corrections in most other files.
+  with their tests. It made smaller corrections in most other files, and it recorded and cut the demo video.
+- **Amazon Polly** is the voice in the video.
 
 The models ran on Amazon Bedrock: almost all of it GLM-5, with some building done by Qwen3 Coder Next.
 
