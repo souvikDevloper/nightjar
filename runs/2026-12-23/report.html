@@ -133,6 +133,7 @@ th {
 }
 a {
   color: var(--link);
+  text-underline-offset: 4px;
 }
 a:hover {
   text-decoration: none;
@@ -226,7 +227,7 @@ summary {
 </head>
 <body><main>
 <h1>69 test files moved. 6 need you.</h1>
-<p class="when">Night of 23 December 2026, 09:46 to 15:53, times in Asia/Calcutta</p>
+<p class="when">Shift of 23 December 2026, 09:46 to 15:53, times in Asia/Calcutta</p>
 <div class="strip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 350" role="img" aria-label="The night as a comic strip">
 <defs><clipPath id="frame"><rect width="295" height="350" rx="12"/></clipPath>
 <symbol id="bird" viewBox="0 0 120 100"><path d="M8 62c10-26 34-40 62-36 14 2 24 10 28 20l14 6-14 5c-4 18-22 29-44 29-14 0-26-4-34-11L4 88z" fill="#8a6a50"/><path d="M30 60c10-14 28-18 44-10-6 18-28 26-46 20z" fill="#5a4334"/><path d="M36 62l30-8M40 68l24-7" stroke="#b9977a" stroke-width="2"/></symbol>
@@ -242,7 +243,7 @@ summary {
 <g transform="translate(630,0)" clip-path="url(#frame)"><rect width="295" height="350" fill="#2e2f5e"/><g fill="#f6e3a1"><circle cx="38" cy="34" r="2"/><circle cx="92" cy="72" r="1.5"/><circle cx="132" cy="26" r="2"/><circle cx="188" cy="58" r="1.5"/><circle cx="262" cy="96" r="2"/><circle cx="22" cy="98" r="1.5"/></g><path d="M-5 218c70-10 150 6 305-6v12c-120 12-220-4-305 8z" fill="#3a2a2a"/><use href="#bird" x="34" y="104" width="138" height="115"/><use href="#awake" x="122" y="144" width="19" height="19"/><use href="#bug" x="186" y="150" width="72" height="60"/><use href="#bug" x="214" y="76" width="42" height="35"/><rect y="250" width="295" height="100" fill="#fbf7ea"/><text fill="#1b1a2b" font-family="system-ui, sans-serif" font-size="17"><tspan x="16" y="283">259 bugs planted on purpose. Jest</tspan><tspan x="16" y="305">caught them, so Vitest had to as</tspan><tspan x="16" y="327">well.</tspan></text></g>
 <g transform="translate(945,0)" clip-path="url(#frame)"><rect width="295" height="350" fill="#f9d8a8"/><circle cx="66" cy="112" r="40" fill="#f2994a"/><path d="M-5 128c60-22 120-14 170-4s90 4 135-8v130H-5z" fill="#e7a77c"/><path d="M-5 218c70-10 150 6 305-6v12c-120 12-220-4-305 8z" fill="#3a2a2a"/><use href="#bird" x="34" y="104" width="138" height="115"/><use href="#asleep" x="122" y="144" width="19" height="19"/><use href="#sheet" x="188" y="116" width="68" height="86"/><use href="#sheet" x="195" y="107" width="68" height="86"/><use href="#sheet" x="202" y="98" width="68" height="86"/><use href="#tick" x="232" y="160" width="44" height="44"/><rect y="250" width="295" height="100" fill="#fbf7ea"/><text fill="#1b1a2b" font-family="system-ui, sans-serif" font-size="17"><tspan x="16" y="294">15:53. 69 files moved. 6 need</tspan><tspan x="16" y="316">you. Nightjars sleep by day.</tspan></text></g>
 </svg></div>
-<div class="card card-parked"><h2>Needs you</h2><ul><li><span class="filename">src/__tests__/devtools.server.test.tsx</span> (stopped by the proof): same-tests: Missing: DevTool &gt; render on the server without accessing window</li>
+<div class="card card-parked"><h2>Needs you</h2><p>The same check, same-tests, stopped all 6. Look for one common cause first.</p><ul><li><span class="filename">src/__tests__/devtools.server.test.tsx</span> (stopped by the proof): same-tests: Missing: DevTool &gt; render on the server without accessing window</li>
 <li><span class="filename">src/__tests__/watch.server.test.tsx</span> (stopped by the proof): same-tests: Missing: Watch with SSR &gt; be rendered correctly</li>
 <li><span class="filename">src/__tests__/formStateSubscribe.server.test.tsx</span> (stopped by the proof): same-tests: Missing: FormStateSubscribe with SSR &gt; render correctly</li>
 <li><span class="filename">src/__tests__/controller.server.test.tsx</span> (stopped by the proof): same-tests: Missing: Controller with SSR &gt; render correctly with as with component</li>
@@ -266,12 +267,12 @@ summary {
 <div class="number-cell"><p class="number-label">Time</p><p class="number-value">09:46 to 15:53, 6 h 6 min</p></div>
 <div class="number-cell"><p class="number-label">Spent</p><p class="number-value">$3.43, of which Tirion $3.37 and Omega's agents $0.06</p></div>
 <div class="number-cell"><p class="number-label">Paused to keep the pace</p><p class="number-value">205 min</p></div></div>
-<h2>What went wrong</h2><ul><li>devtools.server.test.tsx was sent back 2 times: same-tests: Missing: DevTool &gt; render on the server without accessing window; same-tests: Missing: DevTool &gt; render on the server without accessing window</li>
-<li>watch.server.test.tsx was sent back 2 times: same-tests: Missing: Watch with SSR &gt; be rendered correctly; same-tests: Missing: Watch with SSR &gt; be rendered correctly</li>
-<li>formStateSubscribe.server.test.tsx was sent back 2 times: same-tests: Missing: FormStateSubscribe with SSR &gt; render correctly; same-tests: Missing: FormStateSubscribe with SSR &gt; render correctly</li>
-<li>controller.server.test.tsx was sent back 2 times: same-tests: Missing: Controller with SSR &gt; render correctly with as with component; same-tests: Missing: Controller with SSR &gt; render correctly with as with component</li>
-<li>useFormContext.server.test.tsx was sent back 2 times: same-tests: Missing: FormProvider &gt; work correctly with Controller, useWatch, useFormState.; same-tests: Missing: FormProvider &gt; work correctly with Controller, useWatch, useFormState.</li>
-<li>useForm.server.test.tsx was sent back 2 times: same-tests: Missing: useForm with SSR &gt; display error with errors prop, useForm with SSR &gt; not output error, useForm with SSR &gt; not pass down constrained API for server side rendering, useForm with SSR &gt; only output the required attribute …; same-tests: Missing: useForm with SSR &gt; display error with errors prop, useForm with SSR &gt; not output error, useForm with SSR &gt; not pass down constrained API for server side rendering, useForm with SSR &gt; only output the required attribute …</li></ul>
+<h2>What went wrong</h2><ul><li>devtools.server.test.tsx was sent back 2 times for the same reason, then left for you.</li>
+<li>watch.server.test.tsx was sent back 2 times for the same reason, then left for you.</li>
+<li>formStateSubscribe.server.test.tsx was sent back 2 times for the same reason, then left for you.</li>
+<li>controller.server.test.tsx was sent back 2 times for the same reason, then left for you.</li>
+<li>useFormContext.server.test.tsx was sent back 2 times for the same reason, then left for you.</li>
+<li>useForm.server.test.tsx was sent back 2 times for the same reason, then left for you.</li></ul>
 <h2>What the checks could not show</h2><p>For 17 of the 69 moved files Jest noticed none of the planted bugs, so that check proved nothing for them. The other checks passed.</p>
 <details><summary>All moved files</summary>
 <div class="table-wrap">

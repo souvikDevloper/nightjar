@@ -4,7 +4,7 @@ import { readFacts } from '../src/report/facts.ts';
 import { toMarkdown } from '../src/report/markdown.ts';
 import { toHtml } from '../src/report/html.ts';
 import { toStrip } from '../src/report/strip.ts';
-import { headline, trouble, numbers, limits } from '../src/report/words.ts';
+import { headline, trouble, numbers, limits, sameCheck } from '../src/report/words.ts';
 import { writeReport } from '../src/report/index.ts';
 import type { LedgerEntry } from '../src/ledger.ts';
 import { mkdirSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -194,7 +194,35 @@ describe('headline', () => {
   });
 });
 
+function parkedFiles(...reasons: string[]): LedgerEntry[] {
+  const files = reasons.flatMap((reason, i) => {
+    const file = `f${i}.test.ts`;
+    const sentBack = makeEntry('repair.requested', { file, source: 'proof', reason });
+    return [makeEntry('file.started', { file, baseCommit: 'c' }), sentBack, sentBack, makeEntry('file.parked', { file, cause: 'proof', reason })];
+  });
+  return [makeEntry('shift.started', { shiftId: 's1', queued: 9, maxUsd: 1 }), ...files, makeEntry('shift.finished', { reason: 'stopped' })];
+}
+
+describe('sameCheck', () => {
+  it('points at one cause when one check stopped three files', () => {
+    const facts = readFacts(parkedFiles('same-tests: Missing: a', 'same-tests: Missing: b', 'same-tests: Missing: c'));
+    assert.match(sameCheck(facts) ?? '', /^The same check, same-tests, stopped all 3\./);
+    assert.ok(toHtml(facts).includes('stopped all 3'));
+    assert.ok(toMarkdown(facts).includes('stopped all 3'));
+  });
+
+  it('stays silent for two files or for different checks', () => {
+    assert.strictEqual(sameCheck(readFacts(parkedFiles('lint: a', 'lint: b'))), null);
+    assert.strictEqual(sameCheck(readFacts(parkedFiles('lint: a', 'lint: b', 'same-tests: c'))), null);
+  });
+});
+
 describe('trouble', () => {
+  it('does not repeat the reason of a parked file', () => {
+    const lines = trouble(readFacts(parkedFiles('same-tests: Missing: a')));
+    assert.deepStrictEqual(lines, ['f0.test.ts was sent back 2 times for the same reason, then left for you.']);
+  });
+
   it('reports repairs', () => {
     const entries: LedgerEntry[] = [
       makeEntry('shift.started', { shiftId: 's1', queued: 2, maxUsd: 10 }),

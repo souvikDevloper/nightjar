@@ -1,6 +1,6 @@
 import type { Facts } from './facts.ts';
 import { escapeHtml, clock, count } from './format.ts';
-import { headline, trouble, numbers, limits, STOPPED_BY } from './words.ts';
+import { headline, trouble, numbers, limits, sameCheck, STOPPED_BY } from './words.ts';
 import { toStrip } from './strip.ts';
 import { STYLE } from './style.ts';
 import { timelineSection } from './timeline.ts';
@@ -22,9 +22,9 @@ function bodyStart(facts: Facts): string {
   let when = '';
   if (facts.endedAt) {
     const date = facts.startedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-    when = `Night of ${date}, ${clock(facts.startedAt)} to ${clock(facts.endedAt)}, times in ${tz}`;
+    when = `Shift of ${date}, ${clock(facts.startedAt)} to ${clock(facts.endedAt)}, times in ${tz}`;
   } else {
-    when = `Night of ${facts.startedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, since ${clock(facts.startedAt)}, times in ${tz}`;
+    when = `Shift of ${facts.startedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, since ${clock(facts.startedAt)}, times in ${tz}`;
   }
   return `<body><main>
 <h1>${escapeHtml(headline(facts))}</h1>
@@ -43,7 +43,9 @@ function needsYouSection(facts: Facts): string {
   const items = facts.parked.map((p) => {
     return `<li><span class="filename">${escapeHtml(p.file)}</span> (stopped by ${STOPPED_BY[p.cause]}): ${escapeHtml(p.reason)}</li>`;
   }).join('\n');
-  return `<div class="card card-parked"><h2>Needs you</h2><ul>${items}</ul></div>`;
+  const common = sameCheck(facts);
+  const lead = common ? `<p>${escapeHtml(common)}</p>` : '';
+  return `<div class="card card-parked"><h2>Needs you</h2>${lead}<ul>${items}</ul></div>`;
 }
 
 function readFirstSection(facts: Facts): string {

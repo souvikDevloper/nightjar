@@ -1,8 +1,8 @@
 # Logs of real shifts
 
 Everything here comes from the real crew: Tirion editing, pull requests on
-[the fork](https://github.com/souvikDevloper/react-hook-form/pulls?q=is%3Apr), SonarQube deciding. Nothing
-was edited afterwards. Times are UTC. To read a log in plain words:
+[the fork](https://github.com/souvikDevloper/react-hook-form/pulls?q=is%3Apr), SonarQube deciding. The
+logs were not edited afterwards. Times are UTC. To read a log in plain words:
 
 ```sh
 NIGHTJAR_RUNS_DIR=runs/2026-12-23 node src/cli.ts log
@@ -17,3 +17,7 @@ NIGHTJAR_RUNS_DIR=runs/2026-12-23 node src/cli.ts log
 | `2026-12-22-plug-pulled` | One file. Killed with `kill -9` while SonarQube was deciding, then started again. |
 
 `ledger.jsonl` is the log itself, one event per line. `console.log` is what the terminal showed.
+
+After the long run we changed the wording of the report: it repeated the same reason three times. The one in
+`2026-12-23` was written again from the same log, with `node src/cli.ts report`. The version the shift wrote
+is in [this commit](https://github.com/souvikDevloper/nightjar/tree/1beb11da/runs/2026-12-23).
