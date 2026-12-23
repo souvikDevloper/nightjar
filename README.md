@@ -8,6 +8,8 @@ strict as the old one.
 - **SonarQube decides every merge**, for the exact commit that was proved.
 - **Omega keeps it going.** Kill the process at any moment and it carries on with the step it was in.
 
+**[Watch the demo video](https://youtu.be/EGfL44aMGwg)** (2:27). At 1:20 we close the window on the real crew.
+
 Try the pull-the-plug test now. It needs Node.js 22.18 or later, no keys and about 30 seconds:
 
 ```sh
